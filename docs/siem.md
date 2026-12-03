@@ -13,7 +13,7 @@ transport security, retention, and deletion in your collector and SIEM.
 
 The table below describes native hook events. Experimental `telemetry` imports,
 OTLP reception, and audit polling use the distinct
-`schema: agent-lens.telemetry.v1`. Route those to a separate dataset or branch
+`schema: aiguard.telemetry.v1`. Route those to a separate dataset or branch
 your parser on `schema`. They always use `enforcement: observe_only`, with
 `source`, `signal`, `event_name`, and host `observed_at`. Source timestamps retain
 their native units (`timestamp_unit` or `timestamp_unix_nano`); do not assume all
@@ -22,7 +22,7 @@ and tenant scope supports deduplication; Google also needs `event_index`, and
 Cursor OTel exposes `attributes["cursor.event.id"]` when present. Poll/retry
 delivery is at least once. See [the telemetry guide](telemetry-sources.md) for
 the exact projection and source-specific limits. Provider decision attributes
-are observations and do not prove Lens enforcement.
+are observations and do not prove aiguard enforcement.
 
 | Field | Suggested mapping | Interpretation |
 | --- | --- | --- |
@@ -57,14 +57,14 @@ pipeline. They are query recipes, not a shipped SIEM integration.
 Count requested denials by agent in Splunk:
 
 ```spl
-index=agent_lens sourcetype=agent_lens:jsonl decision=block
+index=aiguard sourcetype=aiguard:jsonl decision=block
 | stats count by agent, tool_name
 ```
 
 Find rules that match without preventive enforcement in Splunk:
 
 ```spl
-index=agent_lens sourcetype=agent_lens:jsonl decision=would_block
+index=aiguard sourcetype=aiguard:jsonl decision=would_block
 | mvexpand matched_rules
 | stats count by agent, hook_event, matched_rules
 ```

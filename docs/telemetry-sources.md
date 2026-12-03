@@ -15,20 +15,20 @@ answer different questions:
   tools, timing, costs, and sessions. Export is opt-in and can be delayed or lost.
 - **Provider audit feeds** describe activity within an account or organization.
   Administrative changes are not a transcript of every agent tool call.
-- **Native hooks** execute at specific client lifecycle points. Existing Lens
+- **Native hooks** execute at specific client lifecycle points. Existing aiguard
   hook adapters can request denial only at supported synchronous pre-tool hooks.
 - **Local session history** is client-owned storage, often with prompts and file
   contents. A path on disk is not a documented, version-stable export schema or
   an organization-wide audit API.
 
-Telemetry records use `schema: agent-lens.telemetry.v1` and
+Telemetry records use `schema: aiguard.telemetry.v1` and
 `enforcement: observe_only`. They do not run block rules, ask the client to deny
 an action, or retroactively prevent anything. A provider's `approved` or
-`decision` attribute describes that provider's observation, not Lens enforcement.
+`decision` attribute describes that provider's observation, not aiguard enforcement.
 
 ## Source and ingest matrix
 
-Use `agent-lens telemetry sources` for the source inventory in the binary you
+Use `aiguard telemetry sources` for the source inventory in the binary you
 built. JSON imports mean the documented provider envelope or OTLP export message;
 an arbitrary JSON file is not a supported provider contract. JSONL is one such
 record or envelope per line. CSV exports need deliberate conversion first.
@@ -61,8 +61,8 @@ or printing configuration.
 
 ```sh
 cargo build --locked --workspace
-./target/debug/agent-lens telemetry sources
-./target/debug/agent-lens telemetry config --source claude-code-otel
+./target/debug/aiguard telemetry sources
+./target/debug/aiguard telemetry config --source claude-code-otel
 ```
 
 Start a foreground listener, then configure and launch the producer on the
@@ -70,7 +70,7 @@ appropriate host. Use separate listener ports and output files for different
 sources: `--source` labels incoming data; it does not authenticate the producer.
 
 ```sh
-./target/debug/agent-lens telemetry listen \
+./target/debug/aiguard telemetry listen \
   --source claude-code-otel --bind 127.0.0.1:4318 \
   --output ./claude-code-telemetry.jsonl
 ```
@@ -111,17 +111,17 @@ Import files that you obtained with authorization:
 
 ```sh
 # An OTLP ExportLogsServiceRequest JSON object, not a vendor console-log line.
-./target/debug/agent-lens telemetry import \
+./target/debug/aiguard telemetry import \
   --source codex-otel --signal logs --format json \
   --input ./otlp-logs.json --output ./codex-telemetry.jsonl
 
 # A binary ExportTraceServiceRequest message, without a gRPC frame.
-./target/debug/agent-lens telemetry import \
+./target/debug/aiguard telemetry import \
   --source copilot-otel --signal traces --format protobuf \
   --input ./otlp-traces.pb --output ./copilot-telemetry.jsonl
 
 # A provider audit response page, including its data array.
-./target/debug/agent-lens telemetry import \
+./target/debug/aiguard telemetry import \
   --source openai-audit --format json \
   --input ./audit-page.json --output ./openai-audit.jsonl
 ```
@@ -154,7 +154,7 @@ repository and command-line arguments.
 | [`copilot-otel.env`](../examples/telemetry/configs/copilot-otel.env) | Review shell exports for Copilot CLI; enterprise-managed values can override them |
 | [`claude-cowork.json`](../examples/telemetry/configs/claude-cowork.json) | Manual admin-UI worksheet; **not** a vendor JSON settings file; device content policy is deployed separately |
 | [`cursor-export.json`](../examples/telemetry/configs/cursor-export.json) | Manual admin-UI worksheet; **not** an Admin API request or executable vendor configuration |
-| [`otel-collector.yaml`](../examples/telemetry/configs/otel-collector.yaml) | Collector Contrib starting point for upstream TLS/auth or gRPC, forwarding uncompressed OTLP HTTP protobuf to same-host Lens |
+| [`otel-collector.yaml`](../examples/telemetry/configs/otel-collector.yaml) | Collector Contrib starting point for upstream TLS/auth or gRPC, forwarding uncompressed OTLP HTTP protobuf to same-host aiguard |
 
 The listener binds only to loopback. It has no gRPC server, TLS termination, or
 collector authentication. Do not expose it as a public ingestion endpoint.
@@ -163,13 +163,13 @@ with certificate/key/token **paths**, not credentials. It remains loopback-bound
 until an operator deliberately provisions reachable ingress. Validate it against
 your installed Collector version: current upstream calls the HTTP exporter
 `otlp_http`; older versions use `otlphttp`. Its `compression: none` avoids requiring
-gzip support from Lens. Confirm HTTP/1.1 forwarding with `Content-Length` against
+gzip support from aiguard. Confirm HTTP/1.1 forwarding with `Content-Length` against
 your installed exporter; chunked forwarding is rejected. No Collector binary or
 production ingress was tested here.
 
 Cowork's exporter runs in its VM/cloud runtime. Cursor exports from its servers.
-Their `127.0.0.1` is not the machine running Lens. For these sources use a reachable,
-authenticated collector and run Lens alongside that collector, with a dedicated
+Their `127.0.0.1` is not the machine running aiguard. For these sources use a reachable,
+authenticated collector and run aiguard alongside that collector, with a dedicated
 pipeline per source. A shared destination without source routing can mislabel
 records. Batch count limits do not bound individual event size; apply appropriate
 size, retry, buffering, redaction, and retention controls in your collector.
@@ -187,7 +187,7 @@ Examples use protocol fields from these references, not guessed SDK methods.
 
 - Enable with `CLAUDE_CODE_ENABLE_TELEMETRY=1`; choose signal exporters and an
   explicit OTLP protocol. The reference documents `grpc`, `http/json`, and
-  `http/protobuf`. Lens directly receives the two HTTP protocols only.
+  `http/protobuf`. aiguard directly receives the two HTTP protocols only.
 - Metrics include sessions, tokens, cost and tool activity; logs include prompt,
   tool-decision/result and API events. Logs default to 5-second export batches;
   metrics default to 60 seconds. These are batching defaults, not a delivery SLA.
@@ -255,7 +255,7 @@ These pages were searched and fetched with the OpenAI Docs MCP.
   `codex.tool_result`. Events batch asynchronously and flush at shutdown; there
   is no latency SLA in the fetched reference.
 - `log_user_prompt = false` redacts prompts, but tool-result snippets and error
-  details can still contain content. Lens drops raw bodies and unapproved fields.
+  details can still contain content. aiguard drops raw bodies and unapproved fields.
 - Anonymous analytics and local session history are separate controls. In Codex
   CLI, `analytics.enabled = false` also disables custom OTLP metrics exporters;
   the template leaves analytics policy alone and exports logs only.
@@ -282,17 +282,17 @@ These pages were searched and fetched with the OpenAI Docs MCP.
   POST daily-usage endpoint or the differently shaped streamed audit envelope.
 - Audit covers sign-ins, membership, settings and administrative changes, not
   prompts, agent output, generated code, or all runtime actions. Its docs do not
-  establish a fixed appearance delay. The UI can export CSV; Lens imports JSON.
+  establish a fixed appearance delay. The UI can export CSV; aiguard imports JSON.
   Emails are not stable identifiers and are excluded by the metadata projection.
 - **Runtime:** Enterprise admins configure **Team Settings > OpenTelemetry
   Export**. Cursor sends server-side **OTLP HTTP protobuf**, logs and metrics,
   to a public HTTPS endpoint with authentication. It does not send gRPC or JSON.
   Enter a base URL without `/v1`; Cursor appends `/v1/logs` and `/v1/metrics`.
-  Lens therefore needs a secure reachable collector in front of it.
+  aiguard therefore needs a secure reachable collector in front of it.
 - Export starts within about a minute of enabling. Logs may arrive more than
   once; use `cursor.event.id` for downstream deduplication. Metrics are deltas.
   Some tool I/O exports only when a turn ends, so occurrence and receipt times
-  differ. Lens preserves observations; it does not aggregate metric deltas.
+  differ. aiguard preserves observations; it does not aggregate metric deltas.
 - Conversation content is a separate opt-in family covering Cloud Agents and
   Grok Bot; its documented coverage excludes IDE/CLI/desktop conversations.
   Review per-family switches and `auto_enable_new_families`. Hooks and local
@@ -319,7 +319,7 @@ These pages were searched and fetched with the OpenAI Docs MCP.
   with data residency. The documented JSON record has `type` (`request` or
   `response`), `event_id`, `@timestamp` (Unix milliseconds), `user_id`,
   `enterprise_id`, `endpoint`, `github_request_id`, and a JSON-encoded `body`;
-  optional `truncated` marks the 1 MB document limit. Lens discards the body.
+  optional `truncated` marks the 1 MB document limit. aiguard discards the body.
   These are exports from the configured destination, not local CLI transcripts
   or records promised by the normal audit REST endpoint. See
   [streaming setup](https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise#enabling-audit-log-streaming-of-copilot-agent-session-events).
@@ -335,7 +335,7 @@ These pages were searched and fetched with the OpenAI Docs MCP.
   a separate SQLite session index; IDE storage is IDE-specific. Synced local
   sessions are private by default, and enabling sync does not give admins access.
   Neither that location nor an SDK event type proves a stable on-disk import
-  contract. Lens does not crawl session folders or open the SQLite database.
+  contract. aiguard does not crawl session folders or open the SQLite database.
 
 ### Anthropic Compliance Activity Feed
 
@@ -393,9 +393,9 @@ All three were fetched with the OpenAI Docs MCP.
   `effective_at[gte]` / `[lte]` filter Unix seconds; event timestamps are
   `effective_at`. Events have `id`, `type`, actor details and type-specific data.
 - Actors can identify users, API-key owners or sessions with IP/location
-  metadata. Lens preserves selected identifiers and omits raw event details;
+  metadata. aiguard preserves selected identifiers and omits raw event details;
   no prompt-content retrieval is implied. Use direct documented HTTP contracts;
-  SDK names vary across SDK versions and are not needed for Lens setup.
+  SDK names vary across SDK versions and are not needed for aiguard setup.
 
 ### Google Workspace Gemini activity
 
@@ -412,7 +412,7 @@ All three were fetched with the OpenAI Docs MCP.
   eligible edition, enabled Admin SDK API, an authorized administrator/OAuth
   identity, and `https://www.googleapis.com/auth/admin.reports.audit.readonly`.
   An OAuth scope alone does not grant admin privileges. If using service-account
-  delegation, provision it through the normal Workspace admin process. Lens
+  delegation, provision it through the normal Workspace admin process. aiguard
   consumes an existing access token; it does not implement OAuth consent,
   domain-wide delegation setup, or token refresh.
 - Query `GET https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/gemini_in_workspace_apps`.
@@ -448,12 +448,12 @@ selectors. Confirm the key's actual organization scope before collecting.
 
 ```sh
 # OPENAI_ADMIN_KEY must already be provisioned in this process.
-./target/debug/agent-lens telemetry poll --source openai-audit \
+./target/debug/aiguard telemetry poll --source openai-audit \
   --token-env OPENAI_ADMIN_KEY --output ./openai-audit.jsonl \
   --checkpoint ./openai-audit.checkpoint.json --max-pages 10
 
 # Replace YOUR-ORG with the authorized GitHub organization slug.
-./target/debug/agent-lens telemetry poll --source copilot-audit \
+./target/debug/aiguard telemetry poll --source copilot-audit \
   --organization YOUR-ORG --output ./copilot-audit.jsonl \
   --since 2026-10-01T00:00:00Z --until 2026-10-02T00:00:00Z \
   --checkpoint ./copilot-october-01.checkpoint.json
@@ -484,7 +484,7 @@ arguments is rejected.
 - Authentication, rate-limit and server errors return sanitized status errors.
   After fixing the cause, rerun the same checkpoint. Cursor limits the upstream
   endpoint to 20 requests/minute/team; a long immediate run can hit this limit
-  and need a later resume. Lens does not automatically pace requests.
+  and need a later resume. aiguard does not automatically pace requests.
 - Each page advances its checkpoint only after output append/sync. Earlier pages
   remain if a later page fails. A crash between append and checkpoint save can
   replay a page: delivery is **at least once**, not exactly once. Deduplicate by
@@ -506,7 +506,7 @@ It is not a way to configure an alternative production API host.
 
 ## Privacy, limits, and verification
 
-Lens applies a metadata allowlist, dropping raw log bodies, prompts/responses,
+aiguard applies a metadata allowlist, dropping raw log bodies, prompts/responses,
 tool arguments/results, arbitrary nested fields, and strings matching known
 credential patterns. This is a deliberately lossy projection. It is not a DLP
 system, complete anonymizer, transcript store, or tamper-evident audit ledger.

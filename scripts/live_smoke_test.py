@@ -26,7 +26,7 @@ class LiveOracleTest(unittest.TestCase):
         )
         base = {'agent': agent, 'session_id': 'synthetic-session', 'decision': 'allow', 'matched_rules': [],
                 'schema_version': 1, 'phase': 'pre', 'enforcement': 'observe_only',
-                'timestamp': '2026-10-28T00:00:00Z', 'observer': {'name': 'agent-lens', 'version': '0.1.0'}}
+                'timestamp': '2026-10-28T00:00:00Z', 'observer': {'name': 'aiguard', 'version': '0.1.0'}}
         rows = [dict(base, hook_event=start), dict(base, hook_event=pre, tool_name=tool),
                 dict(base, hook_event=post, tool_name=tool),
                 dict(base, hook_event=pre, tool_name=tool, decision='block',
@@ -125,7 +125,7 @@ class LiveOracleTest(unittest.TestCase):
             for case in ('missing-credential', 'missing-binary', 'missing-client', 'invalid-timeout'):
                 with self.subTest(agent=agent, case=case), tempfile.TemporaryDirectory() as tmp:
                     base = Path(tmp)
-                    binary = base / 'agent-lens'
+                    binary = base / 'aiguard'
                     binary.write_text('synthetic executable')
                     report = base / 'result.json'
                     report.write_text('{"result":"PASS"}')
@@ -151,9 +151,9 @@ class LiveOracleTest(unittest.TestCase):
     def test_operational_failure_replaces_stale_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            binary = base / 'agent-lens'
+            binary = base / 'aiguard'
             binary.write_text('synthetic executable')
-            libname = 'libagent_lens_engine.dylib' if sys.platform == 'darwin' else 'libagent_lens_engine.so'
+            libname = 'libaiguard_engine.dylib' if sys.platform == 'darwin' else 'libaiguard_engine.so'
             (base / libname).write_text('synthetic library')
             report = base / 'result.json'
             for error in (live_smoke.SmokeError('invalid_event_log'), subprocess.TimeoutExpired('cleanup', 20), OSError('secret-bearing message must not be saved')):

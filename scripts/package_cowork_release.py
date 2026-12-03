@@ -26,7 +26,7 @@ def prepare(directory: Path, tag: str, source: str) -> dict:
         raise ValueError("expected a stable vX.Y.Z tag and full source commit SHA")
     if current_source() != source:
         raise ValueError("Cowork helper checkout does not match tagged source")
-    names = {target: f"agent-lens-{tag[1:]}-{target}-{arch}.zip" for target, arch in PLATFORMS.items()}
+    names = {target: f"aiguard-{tag[1:]}-{target}-{arch}.zip" for target, arch in PLATFORMS.items()}
     required = set(names.values()) | {"SHA256SUMS", "build-provenance.json"}
     if {path.name for path in directory.iterdir()} != required:
         raise ValueError("expected only the complete, prepared three-platform native release")
@@ -59,12 +59,12 @@ def prepare(directory: Path, tag: str, source: str) -> dict:
         ):
             raise ValueError("prepared native build provenance mismatch")
 
-    name = f"ai-lens-cowork-{tag[1:]}.zip"
+    name = f"aiguard-cowork-{tag[1:]}.zip"
     destination = directory / name
     provenance_path = directory / "cowork-plugin-provenance.json"
     created = []
     # Build separately; failures do not alter the verified native ZIPs or manifest.
-    with tempfile.TemporaryDirectory(prefix="lens-cowork-release-", dir=directory.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix="aiguard-cowork-release-", dir=directory.parent) as temporary:
         staging = Path(temporary)
         package = staging / name
         report = package_cowork_plugin.package(directory / names["linux"], checksums[names["linux"]], package)
@@ -80,8 +80,8 @@ def prepare(directory: Path, tag: str, source: str) -> dict:
                 "scripts/package_cowork_release.py": sha256(ROOT / "scripts/package_cowork_release.py"),
                 "scripts/package_cowork_plugin.py": sha256(ROOT / "scripts/package_cowork_plugin.py"),
             },
-            "launcher_template_sha256": sha256(ROOT / "examples/cowork-plugin/scripts/lens-hook.sh"),
-            "launcher_sha256": members["scripts/lens-hook.sh"],
+            "launcher_template_sha256": sha256(ROOT / "examples/cowork-plugin/scripts/aiguard-hook.sh"),
+            "launcher_sha256": members["scripts/aiguard-hook.sh"],
             "plugin_zip": {"name": name, "sha256": report["sha256"]},
             "members_sha256": members,
             "source_members_sha256": report["release_members"],

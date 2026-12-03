@@ -1,8 +1,14 @@
 # Verification record
 
 The sections below retain the original revision-specific evidence. The project
-is now AI Agent Guardrails by MagicSword (formerly AI Lens) under Apache-2.0; older names, licenses, repository
-links, and artifact hashes describe their original runs.
+is now AI Agent Guardrails by MagicSword (`aiguard`) under Apache-2.0.
+
+> **Renamed evidence.** These runs, and the files in [`evidence/`](evidence/), were
+> recorded before the project was renamed from Agent Lens / AI Lens (executable
+> `agent-lens`, engine `agent_lens_engine`, plugin `ai-lens-cowork`, repository
+> `AI-Lens`). Product, file, path and repository names were relabeled to the new
+> names afterwards; outcomes, versions, counts and dates are unchanged. Recorded
+> SHA-256 hashes identify the artifacts as originally built under the old names.
 
 ## Migration validation — October 29, 2026
 
@@ -42,7 +48,7 @@ PE import inspection confirms that both Windows binaries require
 `VCRUNTIME140.dll`. The tested Windows host already had the runtime; a
 runtime-free Windows installation was not qualified. Install the
 [documented Visual C++ runtime prerequisite](../README.md#download-and-try-it).
-A native loader error occurs before Lens can emit a denial.
+A native loader error occurs before aiguard can emit a denial.
 
 The user approved migration with explicit experimental limits. At that migration
 checkpoint, Cursor/Cowork full native-client tests, Gemini whole-CLI trust/provider delivery, broader
@@ -72,8 +78,8 @@ keeps prototype, packaged-helper, and passing v0.3.1 candidate records separate.
 
 | Client / actual execution host | Observed behavior | Remaining evidence |
 | --- | --- | --- |
-| Cursor Desktop 3.27.22 ARM64; Windows 11 ARM64 build 26200.9168; x64 Lens under emulation | Generated PowerShell project hooks loaded; allowed Write; `.env` absent after `protect-env-files` blocked Read precheck; stopped-policy control write succeeded | Restored-policy Read reblock and absent test file confirmed; artifact hashes retained |
-| Claude Desktop 4.29.0 Cowork; cloud Linux x86_64 `/home/claude` | Automatic exec/shell callbacks; bundled Linux Lens allowed Write, denied `.env` Write, allowed stopped-policy control, denied again after restore | v0.3.0 helper and separate v0.3.1 CI-candidate package passed; tagged builds remain distinct |
+| Cursor Desktop 3.27.22 ARM64; Windows 11 ARM64 build 26200.9168; x64 aiguard under emulation | Generated PowerShell project hooks loaded; allowed Write; `.env` absent after `protect-env-files` blocked Read precheck; stopped-policy control write succeeded | Restored-policy Read reblock and absent test file confirmed; artifact hashes retained |
+| Claude Desktop 4.29.0 Cowork; cloud Linux x86_64 `/home/claude` | Automatic exec/shell callbacks; bundled Linux aiguard allowed Write, denied `.env` Write, allowed stopped-policy control, denied again after restore | v0.3.0 helper and separate v0.3.1 CI-candidate package passed; tagged builds remain distinct |
 | Copilot CLI 1.0.105 ARM64; Windows | v0.3.0 failure reproduced; v0.3.1 actual `apply_patch` allow/deny, stopped-control, restored-deny passed | Exact CI-source `ede99fa` artifacts; six observed event types; Linux offline evidence remains separate |
 
 Cursor emitted six observed event types: `workspaceOpen`, `preToolUse`,
@@ -156,7 +162,7 @@ release artifact or Windows installed-client proof. A separate Windows run below
 provides the corrected installed-client evidence.
 
 The authenticated Windows follow-up passed Copilot CLI 1.0.105 ARM64 on
-Windows 11 ARM64 build 26200.9168 using the v0.3.1 x64 Lens package under
+Windows 11 ARM64 build 26200.9168 using the v0.3.1 x64 aiguard package under
 emulation. The artifact was built from CI source `ede99fa749e36d390122e5ebbdca66131af55a80`,
 whose tree matches candidate `b8c041afd419331a6bf9b2a3959d99b824b57d5b`;
 this is not relabeled as a build from the candidate commit. ZIP SHA256 is
@@ -266,9 +272,9 @@ contains those unchanged CI ZIPs, a combined `SHA256SUMS`, and three synthetic
 rule-result reports. ZIP SHA256 values:
 
 ```text
-2a37fc09a162f5aa1761191683fc2a7d9659211fb6bd4ea60b4867668f66eeaf  agent-lens-0.1.0-windows-x86_64.zip
-2d48df452ea086b725c47a209f6109d426049b4b264ed723acb5bcdd444ee9a9  agent-lens-0.1.0-linux-x86_64.zip
-b36fd56c13e2111b14ceb3d49d906b5efc43a50edb0d5579c4c078e85efcacd6  agent-lens-0.1.0-macos-aarch64.zip
+2a37fc09a162f5aa1761191683fc2a7d9659211fb6bd4ea60b4867668f66eeaf  aiguard-0.1.0-windows-x86_64.zip
+2d48df452ea086b725c47a209f6109d426049b4b264ed723acb5bcdd444ee9a9  aiguard-0.1.0-linux-x86_64.zip
+b36fd56c13e2111b14ceb3d49d906b5efc43a50edb0d5579c4c078e85efcacd6  aiguard-0.1.0-macos-aarch64.zip
 ```
 
 ### Live client check
@@ -314,7 +320,7 @@ with `setpriv --no-new-privs --inh-caps=-all --ambient-caps=-all` resolved sandb
 startup. The successful packaged run used the Conductor-bundled Codex CLI after
 this privilege reduction. No sandbox was disabled and no global agent settings
 were changed. The separate official npm 0.164.0 package also passed an exploratory
-live check against the locally built Agent Lens binary.
+live check against the locally built AI Agent Guardrails binary.
 
 The [aggregate assertion evidence](evidence/live-linux-2026-10-28.json) contains
 client versions and executable/library/policy hashes; raw sessions and credentials
@@ -348,7 +354,7 @@ Final bounded review disposition: **READY**, with no unresolved finding in scope
 
 That revision was MIT-licensed. Installer signing, SIEM deployment, and vendor
 settings installation are not implied by these results. Publishing a GitHub
-Release does not itself enable GitHub Pages or change repository visibility.
+Release does not itself deploy the website or change repository visibility.
 CI ZIPs contain the native executable/library, policy
 examples, synthetic rule fixtures and public documentation. Downloaded artifacts
 include a SHA256 manifest. No live credentials or raw client transcripts are
@@ -471,7 +477,7 @@ do not substitute for the repaired branch's native CI results.
 The Copilot harness runs the unmodified vendor executable in a Linux namespace
 containing only loopback. A local server returns fixed synthetic model messages,
 with no account or actual provider. A real `.github/hooks` configuration starts
-the generated Lens command, which loads the real engine. The CLI's `create` tool
+the generated aiguard command, which loads the real engine. The CLI's `create` tool
 writes an allowed JSON control exactly; a path-rule denial leaves the blocked
 JSON absent and reports policy denial. A post-tool block remains observational;
 a missing engine prevents the next file write. Stopping policy must break the

@@ -17,7 +17,7 @@ for entry in entries:
     expected, name = entry.split('  ', 1)
     archive = manifest.parent / name
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected, 'checksum mismatch'
-    with TemporaryDirectory(prefix='agent lens package ') as temp:
+    with TemporaryDirectory(prefix='ai guard package ') as temp:
         with zipfile.ZipFile(archive) as bundle:
             bundle.extractall(temp)
             for info in bundle.infolist():
@@ -31,7 +31,7 @@ for entry in entries:
         for evidence in sorted((root / 'docs/evidence').glob('*.json')):
             shipped = package / evidence.relative_to(root)
             assert shipped.is_file() and shipped.read_bytes() == evidence.read_bytes(), f'evidence missing or changed: {evidence.name}'
-        binary = package / ('agent-lens.exe' if os.name == 'nt' else 'agent-lens')
+        binary = package / ('aiguard.exe' if os.name == 'nt' else 'aiguard')
         run = subprocess.run([str(binary), 'rules-check', '--rules', str(package / 'examples/rules/default.yaml')], capture_output=True, text=True, timeout=15)
         assert run.returncode == 0, run.stderr
         assert json.loads(run.stdout)['valid'] is True
@@ -96,7 +96,7 @@ for entry in entries:
                              capture_output=True, text=True, timeout=15)
         assert run.returncode == 0, run.stderr
         telemetry_rows = [json.loads(line) for line in telemetry_output.read_text().splitlines()]
-        assert telemetry_rows and all(row['schema'] == 'agent-lens.telemetry.v1'
+        assert telemetry_rows and all(row['schema'] == 'aiguard.telemetry.v1'
                                       and row['enforcement'] == 'observe_only'
                                       for row in telemetry_rows), 'packaged telemetry import failed'
         assert 'PRIVATE' not in telemetry_output.read_text(), 'packaged telemetry leaked fixture content'

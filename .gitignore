@@ -1,6 +1,6 @@
 /target/
 /.context/
-/.agent-lens/
+/.aiguard/
 *.jsonl
 /dist/
 __pycache__/

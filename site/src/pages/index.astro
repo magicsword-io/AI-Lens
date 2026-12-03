@@ -15,7 +15,7 @@ import {
   telemetryCount,
   adapters,
 } from "../data/project";
-import { HOME_SUBTITLE, FORMER_NAME } from "../data/brand";
+import { HOME_SUBTITLE } from "../data/brand";
 const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","tool_name":"Write","phase":"pre","decision":"block","matched_rules":["protect-env-files"],"enforcement":"supported"}`;
 ---
 
@@ -35,14 +35,11 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
           invokes a supported hook and honors the response. Local JSONL records
           the decision. This is not an OS sandbox.
         </p>
-        <p class="small-note">
-          Formerly called {FORMER_NAME}. The executable is still <code>agent-lens</code>.
-        </p>
         <div class="hero-actions">
           <a class="button primary" href="#downloads">
             Download now <Icon name="arrow" size={17} />
           </a>
-          <a class="text-link" href={href("getting-started/#source")}>
+          <a class="text-link" href={href("getting-started/#more")}>
             Build from source <Icon name="arrow" size={16} />
           </a>
         </div>
@@ -72,7 +69,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
             <i></i>
             <i></i>
           </span>
-          <span>agent-lens / events.jsonl</span>
+          <span>aiguard / events.jsonl</span>
           <span class="mono-chip">DEMO</span>
         </div>
         <div class="console-status">
@@ -122,7 +119,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
         <div class="event-row">
           <span class="event-time">12:04:23</span>
           <span class="event-icon audit">
-            <Icon name="lens" size={17} />
+            <Icon name="audit" size={17} />
           </span>
           <div>
             <strong>
@@ -178,13 +175,13 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
     <section class="section downloads-section" id="downloads" aria-labelledby="downloads-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">DOWNLOAD. EXTRACT. TRY IT.</p>
+          <p class="eyebrow">DOWNLOAD. INIT. DONE.</p>
           <h2 id="downloads-title">Get AI Agent Guardrails for your OS.</h2>
         </div>
-        <p>Grab a portable ZIP, then run the local demo. No Rust toolchain needed.</p>
+        <p>Grab a portable ZIP and run <code>aiguard init</code>. No Rust toolchain needed.</p>
       </div>
       <Downloads />
-      <a class="text-link" href={href("getting-started/#downloads")}>Extraction and setup instructions <Icon name="arrow" size={16} /></a>
+      <a class="text-link" href={href("getting-started/#downloads")}>Step-by-step setup <Icon name="arrow" size={16} /></a>
     </section>
     <section class="section" aria-labelledby="flow-title">
       <div class="section-heading">
@@ -207,7 +204,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
             "01",
             "terminal",
             "Observe the request",
-            "An installed agent hook launches agent-lens with a native JSON callback.",
+            "An installed agent hook launches aiguard with a native JSON callback.",
           ],
           [
             "02",
@@ -290,7 +287,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
           together. Raw prompts and tool content stay out of normal collection
           by default.
         </p>
-        <a class="text-link" href={href("getting-started/#evidence")}>
+        <a class="text-link" href={source("docs/siem.md")}>
           Take JSONL into your SIEM <Icon name="arrow" size={16} />
         </a>
       </div>
@@ -323,14 +320,14 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
       <div>
         <p class="eyebrow">BUILD YOUR UNDERSTANDING</p>
         <h2>
-          Start with a demo.
+          Five minutes to
           <br />
-          Follow the evidence.
+          your first block.
         </h2>
       </div>
       <div>
-        <a class="button primary" href={href("getting-started/#demo")}>
-          Run the local demo <Icon name="arrow" size={17} />
+        <a class="button primary" href={href("getting-started/")}>
+          Get started <Icon name="arrow" size={17} />
         </a>
         <a class="text-link" href={source("CONTRIBUTING.md")}>
           Help improve the project <Icon name="external" size={15} />

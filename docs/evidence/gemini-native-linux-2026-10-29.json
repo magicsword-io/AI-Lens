@@ -50,7 +50,7 @@
     "$CLAUDE_PROJECT_DIR state: config rejects macro path without stdout",
     "$CLAUDE_PROJECT_DIR executable: config rejects macro path without stdout",
     "vendor registry loads all nine generated hooks",
-    "native vendor execution reports Agent Lens policy denial",
+    "native vendor execution reports AI Agent Guardrails policy denial",
     "blocked harmless file does not exist",
     "native vendor write_file positive control succeeds",
     "positive control creates the exact expected file",

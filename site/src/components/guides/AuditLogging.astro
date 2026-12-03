@@ -20,7 +20,7 @@ const { telemetrySources } = loadCatalog();
   </p>
   <h2>Observation-only telemetry</h2>
   <p>
-    Runtime OTel, provider audit feeds, and the Copilot session import use a different record, <code>schema: agent-lens.telemetry.v1</code>, with <code>enforcement: observe_only</code>.
+    Runtime OTel, provider audit feeds, and the Copilot session import use a different record, <code>schema: aiguard.telemetry.v1</code>, with <code>enforcement: observe_only</code>.
     Those records do not run block rules. A provider's approval or denial describes that provider's observation, not a hook decision from this project.
     The source id labels the normalizer. It does not authenticate the sender.
   </p>

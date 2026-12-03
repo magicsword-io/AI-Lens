@@ -18,7 +18,7 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 class RuleOracleTests(unittest.TestCase):
     @contextlib.contextmanager
     def snapshot(self):
-        with tempfile.TemporaryDirectory(prefix='lens oracle ') as temporary:
+        with tempfile.TemporaryDirectory(prefix='ai guard oracle ') as temporary:
             base = Path(temporary)
             shutil.copytree(SOURCE_ROOT / 'examples', base / 'examples')
             with patch.object(rules_smoke, 'ROOT', base), patch.object(sys, 'argv', ['rules_smoke.py']):

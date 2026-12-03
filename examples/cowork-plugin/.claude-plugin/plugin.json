@@ -1,6 +1,6 @@
 {
-  "name": "ai-lens-cowork",
-  "description": "AI Agent Guardrails (formerly AI Lens) native tool hooks with a bundled Linux x64 runtime and local metadata-only policy events.",
+  "name": "aiguard-cowork",
+  "description": "AI Agent Guardrails native tool hooks with a bundled Linux x64 runtime and local metadata-only policy events.",
   "version": "0.3.0",
   "license": "Apache-2.0"
 }

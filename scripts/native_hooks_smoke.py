@@ -11,8 +11,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = ('agent_lens_engine.dll' if os.name == 'nt' else
-           'libagent_lens_engine.dylib' if sys.platform == 'darwin' else 'libagent_lens_engine.so')
+LIBRARY = ('aiguard_engine.dll' if os.name == 'nt' else
+           'libaiguard_engine.dylib' if sys.platform == 'darwin' else 'libaiguard_engine.so')
 AGENTS = ('cursor', 'copilot')
 SECRET = 'PRIVATE_NATIVE_SECRET'
 BODY = 'SYNTHETIC_CAPTURE_BODY'
@@ -242,7 +242,7 @@ class Smoke:
                         session = 'session_id' not in row
                     valid = (len(events) == count + 1 and row.get('agent') == agent and row.get('hook_event') == event
                              and row.get('phase') == phase and row.get('matched_rules') == ['inventory'] and session
-                             and row.get('schema_version') == 1 and row.get('observer', {}).get('name') == 'agent-lens'
+                             and row.get('schema_version') == 1 and row.get('observer', {}).get('name') == 'aiguard'
                              and row.get('timestamp', '').endswith('Z') and 'content' not in row)
                     if 'ToolUse' in event:
                         valid = valid and row.get('tool_name') == ('Read' if agent == 'cursor' else 'view')
@@ -465,13 +465,13 @@ class Smoke:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target' / 'debug' / ('agent-lens.exe' if os.name == 'nt' else 'agent-lens'))
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target' / 'debug' / ('aiguard.exe' if os.name == 'nt' else 'aiguard'))
     parser.add_argument('--report', type=Path, help='write a safe synthetic summary JSON')
     args = parser.parse_args()
     passed, hashes, failure = [], {}, None
     try:
         require('expected-inventory', len(EXPECTED) == EXPECTED_COUNT and len(CASES['cursor']) == 11 and len(CASES['copilot']) == 12)
-        with tempfile.TemporaryDirectory(prefix="agent lens native's ") as temporary:
+        with tempfile.TemporaryDirectory(prefix="ai guard native's ") as temporary:
             smoke = Smoke(args.binary.resolve(strict=True), Path(temporary).resolve())
             passed, hashes = smoke.passed, smoke.hashes
             smoke.execute()

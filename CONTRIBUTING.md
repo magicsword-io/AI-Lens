@@ -19,7 +19,8 @@ cargo build --locked --workspace
 cargo build --locked --workspace --release
 python scripts/telemetry_smoke.py --report telemetry-results.json
 python scripts/e2e.py
-python scripts/native_hooks_smoke.py --binary target/release/agent-lens --report native-hooks-results.json
+python scripts/init_smoke.py
+python scripts/native_hooks_smoke.py --binary target/release/aiguard --report native-hooks-results.json
 python scripts/rules_smoke.py --report rule-results.json
 python scripts/rules_oracle_test.py
 python scripts/package.py
@@ -134,7 +135,7 @@ feature when available; do not put secrets or sensitive logs in public issues.
 For the account-free Linux native Copilot test (CLI 1.0.105, SDK 1.0.28), follow
 [the native Copilot recipe](docs/live-testing.md#account-free-native-copilot-cli-linux).
 It uses an isolated network namespace and synthetic loopback model responses,
-the actual CLI configuration loader and `create` tool, and the real Lens
+the actual CLI configuration loader and `create` tool, and the real aiguard
 executable/library. `--disable-policy` must fail its absent-file oracle. This is
 separate from `native_hooks_smoke.py` callback replay and does not validate a live
 account, every lifecycle event, or Windows/macOS Copilot execution.

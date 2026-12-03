@@ -19,9 +19,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE_FILES = {
-    "linux": ("agent-lens", "libagent_lens_engine.so"),
-    "windows": ("agent-lens.exe", "agent_lens_engine.dll"),
-    "macos": ("agent-lens", "libagent_lens_engine.dylib"),
+    "linux": ("aiguard", "libaiguard_engine.so"),
+    "windows": ("aiguard.exe", "aiguard_engine.dll"),
+    "macos": ("aiguard", "libaiguard_engine.dylib"),
 }
 PUBLIC_FILES = (
     "README.md",
@@ -70,9 +70,9 @@ def workspace_version() -> str:
     )
     packages = json.loads(result.stdout)["packages"]
     for package in packages:
-        if package["name"] == "agent-lens":
+        if package["name"] == "aiguard":
             return safe_component(package["version"])
-    raise ValueError("workspace does not contain the agent-lens executable package")
+    raise ValueError("workspace does not contain the aiguard executable package")
 
 
 def inputs(build_dir: Path, target_platform: str) -> list[tuple[Path, str]]:
@@ -141,7 +141,7 @@ def create_archive(
 
 def write_checksums(output_dir: Path) -> Path:
     manifest = output_dir / "SHA256SUMS"
-    entries = sorted(output_dir.glob("agent-lens-*.zip"))
+    entries = sorted(output_dir.glob("aiguard-*.zip"))
     lines = "".join(f"{sha256(path)}  {path.name}\n" for path in entries)
     temporary: Path | None = None
     try:
@@ -174,7 +174,7 @@ def main() -> int:
         target_platform = args.platform or native_platform()
         arch = safe_component(args.arch or architecture())
         files = inputs(args.build_dir, target_platform)
-        name = f"agent-lens-{version}-{target_platform}-{arch}"
+        name = f"aiguard-{version}-{target_platform}-{arch}"
         archive = create_archive(args.output_dir, name, files, NATIVE_FILES[target_platform][0])
         manifest = write_checksums(args.output_dir)
     except (OSError, ValueError, KeyError, argparse.ArgumentTypeError, subprocess.SubprocessError) as exc:

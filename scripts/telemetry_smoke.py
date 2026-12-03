@@ -67,7 +67,7 @@ def private_free(value):
 
 
 def observation(event, source):
-    return (event.get('schema') == 'agent-lens.telemetry.v1' and event.get('schema_version') == 1
+    return (event.get('schema') == 'aiguard.telemetry.v1' and event.get('schema_version') == 1
             and event.get('source') == source and event.get('enforcement') == 'observe_only'
             and bool(event.get('observed_at')) and private_free(event))
 
@@ -321,7 +321,7 @@ class Smoke:
             self.check('poll-query', len(queries) == 2 and 'after' not in queries[0] and queries[1].get('after') == ['page-1']
                        and all(q.get('limit') == ['100'] and q.get('effective_at[gte]') == ['1790812800']
                                and q.get('effective_at[lte]') == ['1790899200'] for q in queries))
-            self.check('poll-credential', len(requests) == 2 and all(auth == 'Bearer agent-lens-offline-test' for _, auth in requests))
+            self.check('poll-credential', len(requests) == 2 and all(auth == 'Bearer aiguard-offline-test' for _, auth in requests))
             self.check('poll-privacy', all(observation(r, 'openai-audit') for r in rows(output))
                        and private_free(cp) and all(b'PRIVATE' not in r.stdout + r.stderr for r in (first, resumed, finished)))
 
@@ -392,7 +392,7 @@ def mock_audit():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target' / 'debug' / ('agent-lens.exe' if os.name == 'nt' else 'agent-lens'))
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target' / 'debug' / ('aiguard.exe' if os.name == 'nt' else 'aiguard'))
     parser.add_argument('--report', type=Path, help='write safe synthetic assertion summary JSON')
     args = parser.parse_args()
     passed, failure, digest = [], None, None
@@ -401,7 +401,7 @@ def main():
             raise Failure('expected-inventory')
         binary = args.binary.resolve(strict=True)
         digest = hashlib.sha256(binary.read_bytes()).hexdigest()
-        with tempfile.TemporaryDirectory(prefix='agent lens telemetry ') as temporary:
+        with tempfile.TemporaryDirectory(prefix='ai guard telemetry ') as temporary:
             smoke = Smoke(binary, Path(temporary))
             passed = smoke.passed
             smoke.imports()

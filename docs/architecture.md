@@ -3,7 +3,7 @@
 AI Agent Guardrails has two Rust crates: a command-line host and a policy engine. An agent
 runs the host once per registered command hook. Hook management starts no background process.
 
-AI Agent Guardrails v0.3.1 has seven native adapters: Claude Code, Codex,
+AI Agent Guardrails v0.4.0 has seven native adapters: Claude Code, Codex,
 Hermes, Gemini CLI, Cursor, Copilot CLI, and Cowork. Published v0.2.0 downloads
 contain the first four. Native adapters normalize callbacks for policy evaluation
 and return vendor denial responses at supported preventive hooks. Cowork is a
@@ -12,7 +12,7 @@ separate plugin adapter whose Desktop/VM execution remains unvalidated.
 The experimental `telemetry` commands (included in v0.3.0) are a separate host-only
 path: bounded imports, a foreground loopback OTLP/HTTP listener, and bounded
 provider audit polling. They normalize selected metadata to
-`agent-lens.telemetry.v1` JSONL, without loading the engine, reading hook state,
+`aiguard.telemetry.v1` JSONL, without loading the engine, reading hook state,
 or evaluating block rules. Each batch is appended under an output lock and
 synced before acknowledgment or checkpoint advancement. The listener's lifetime
 belongs to its foreground process; hook `stop` does not stop that process.
@@ -22,7 +22,7 @@ See [telemetry sources](telemetry-sources.md) for protocol limits and recovery.
 agent callback JSON on stdin
         |
         v
-agent-lens executable ---- active configuration + state lock
+aiguard executable ---- active configuration + state lock
         |
         | dynamic load, versioned C ABI
         v
@@ -34,6 +34,11 @@ host appends one JSONL event -> returns vendor JSON on stdout
 ```
 
 ## Host lifecycle
+
+`init` is a convenience layer over the steps below: it installs the executable and
+engine into `~/.aiguard/bin`, runs `start`, and merges the output of `config`
+into each client's settings (with backups). `uninstall` reverses the merge and runs
+`stop`. It adds no runtime component; hooks still call `hook` directly.
 
 `start` validates the rules and engine, resolves persisted paths to absolute
 paths, and activates the chosen state directory. It does not install hooks or
@@ -58,9 +63,9 @@ The CLI loads a library beside its own executable:
 
 | Platform | Host | Engine |
 | --- | --- | --- |
-| Windows | `agent-lens.exe` | `agent_lens_engine.dll` |
-| Linux | `agent-lens` | `libagent_lens_engine.so` |
-| macOS | `agent-lens` | `libagent_lens_engine.dylib` |
+| Windows | `aiguard.exe` | `aiguard_engine.dll` |
+| Linux | `aiguard` | `libaiguard_engine.so` |
+| macOS | `aiguard` | `libaiguard_engine.dylib` |
 
 Both artifacts must match the host OS, architecture, and ABI. The CLI does not
 statically link the engine. The engine also builds an `rlib` for Rust unit tests;
@@ -115,7 +120,7 @@ upstream timeout, or missing event classification can have different upstream
 behavior. Test that behavior through the actual client; do not infer it from a
 unit test or the existence of a log line.
 
-Cursor pre-tool continuation, including inactive Lens state, explicitly returns
+Cursor pre-tool continuation, including inactive aiguard state, explicitly returns
 `permission: allow`; observational `subagentStart` does likewise. Its generated
 pre-tool config uses `failClosed: true` and a ten-second timeout. Copilot uses a
 30-second command timeout; upstream timeout behavior always fails open, although

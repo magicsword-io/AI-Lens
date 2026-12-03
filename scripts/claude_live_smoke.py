@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in real Claude Code → generated Lens hooks → native policy acceptance.
+"""Opt-in real Claude Code → generated aiguard hooks → native policy acceptance.
 
 Provide ANTHROPIC_API_KEY only through the environment. No provider output is
 saved. The print-mode trust boundary and flags follow Claude's official docs:
@@ -97,12 +97,12 @@ def client_command(client, args, settings, work):
 def execute(args, client, binary, report, summary, events):
     base = None
     try:
-        with tempfile.TemporaryDirectory(prefix='agent-lens-claude-', dir=report.parent) as tmp:
+        with tempfile.TemporaryDirectory(prefix='aiguard-claude-', dir=report.parent) as tmp:
             base = Path(tmp)
             env = client_environment(base, os.environ['ANTHROPIC_API_KEY'])
             state, log, work = base / 'state', base / 'events.jsonl', base / 'work'
             work.mkdir()
-            # Lens also receives only the isolated allowlisted environment.
+            # aiguard also receives only the isolated allowlisted environment.
             def host(*command):
                 response = subprocess.run([str(binary), '--state', str(state), *map(str, command)],
                                           env=env, cwd=work, capture_output=True, text=True,
@@ -176,9 +176,9 @@ def main():
         parser.error('Set ANTHROPIC_API_KEY through the environment')
     client = shutil.which(args.client)
     binary = args.binary.resolve()
-    library = binary.with_name('libagent_lens_engine.dylib' if platform.system() == 'Darwin' else 'libagent_lens_engine.so')
+    library = binary.with_name('libaiguard_engine.dylib' if platform.system() == 'Darwin' else 'libaiguard_engine.so')
     if not client or not binary.is_file() or not library.is_file():
-        parser.error('Require installed Claude client and built Lens CLI/library pair')
+        parser.error('Require installed Claude client and built aiguard CLI/library pair')
     summary = dict(agent='claude', model=args.model, result='FAIL',
                    started_at=datetime.now(timezone.utc).isoformat(),
                    platform=platform.platform(), architecture=platform.machine(),

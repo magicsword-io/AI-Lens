@@ -190,9 +190,9 @@ pub fn normalize(agent: &str, explicit_event: Option<&str>, payload: &Value) -> 
     }
     if agent == "cowork"
         && spec.enforceable
-        && (!tool_name
+        && (tool_name
             .as_deref()
-            .is_some_and(|name| !name.trim().is_empty())
+            .is_none_or(|name| name.trim().is_empty())
             || !payload.get("tool_input").is_some_and(Value::is_object))
     {
         bail!("Cowork PreToolUse requires a nonempty tool name and object tool_input");
@@ -230,7 +230,7 @@ pub fn response(agent: &str, event: &str, blocked: bool, reason: &str) -> Value 
     }
     // Hermes ignores an empty block message. Keep the native denial valid.
     let reason = if reason.trim().is_empty() {
-        "Blocked by Agent Lens policy"
+        "Blocked by AI Agent Guardrails policy"
     } else {
         reason
     };
@@ -290,7 +290,7 @@ pub fn config(agent: &str, command: &str) -> Result<Value> {
             };
             let mut handler = json!({"type": "command", "command": command, "timeout": timeout});
             if agent == "gemini" {
-                handler["name"] = json!("agent-lens");
+                handler["name"] = json!("aiguard");
             }
             if agent == "claude" {
                 // Claude otherwise defaults to Git Bash on Windows when present.
@@ -379,7 +379,7 @@ mod tests {
             "--agent".into(),
             "cowork".into(),
         ];
-        let config = config_argv("cowork", "/tmp/Agent Lens/agent-lens", &args).unwrap();
+        let config = config_argv("cowork", "/tmp/AI Agent Guardrails/aiguard", &args).unwrap();
         assert!(config.get("version").is_none());
         assert_eq!(config["hooks"].as_object().unwrap().len(), expected.len());
         for (name, text) in expected {
@@ -388,7 +388,7 @@ mod tests {
             assert_eq!(normalized.input, payload);
             assert_eq!(normalized.enforceable, name == "PreToolUse");
             let command = &config["hooks"][name][0]["hooks"][0];
-            assert_eq!(command["command"], "/tmp/Agent Lens/agent-lens");
+            assert_eq!(command["command"], "/tmp/AI Agent Guardrails/aiguard");
             assert_eq!(command["args"][1], args[1]);
             assert_eq!(command["args"][5], "--event");
             assert_eq!(command["args"][6], name);
@@ -449,12 +449,12 @@ mod tests {
             .as_str()
             .unwrap()
             .is_empty());
-        let config = config("gemini", "'agent-lens' hook --agent gemini").unwrap();
+        let config = config("gemini", "'aiguard' hook --agent gemini").unwrap();
         assert_eq!(config["hooks"].as_object().unwrap().len(), 9);
         for spec in events("gemini").unwrap() {
             let handler = &config["hooks"][spec.name][0]["hooks"][0];
             assert_eq!(handler["timeout"], 10_000);
-            assert_eq!(handler["name"], "agent-lens");
+            assert_eq!(handler["name"], "aiguard");
             assert!(handler.get("shell").is_none());
             assert_eq!(spec.enforceable, spec.name == "BeforeTool");
         }
@@ -477,7 +477,7 @@ mod tests {
         for agent in ["claude", "codex", "hermes", "gemini"] {
             let config = config(
                 agent,
-                "'path with spaces/agent-lens' --state '/tmp/state' hook",
+                "'path with spaces/aiguard' --state '/tmp/state' hook",
             )
             .unwrap();
             let registry = events(agent).unwrap();
@@ -498,7 +498,7 @@ mod tests {
                 assert_eq!(
                     handler["command"],
                     format!(
-                        "'path with spaces/agent-lens' --state '/tmp/state' hook --event {}",
+                        "'path with spaces/aiguard' --state '/tmp/state' hook --event {}",
                         spec.name
                     )
                 );
@@ -645,10 +645,10 @@ mod tests {
 
     #[test]
     fn claude_shell_matches_supplied_command_dialect() {
-        let posix = config("claude", "'agent-lens' hook --agent claude").unwrap();
+        let posix = config("claude", "'aiguard' hook --agent claude").unwrap();
         let windows = config(
             "claude",
-            "& 'C:\\Agent Lens\\agent-lens.exe' hook --agent claude",
+            "& 'C:\\AI Agent Guardrails\\aiguard.exe' hook --agent claude",
         )
         .unwrap();
         for event in events("claude").unwrap() {
@@ -675,8 +675,8 @@ mod tests {
             assert!(normalize(agent, Some(pre), &json!({"tool_name":"Bash"})).is_err());
             assert!(normalize(agent, Some(pre), &json!({"tool_input":{}})).is_err());
         }
-        assert!(config("hermes", "& 'agent-lens.exe'").is_err());
-        let hermes_config = config("hermes", "'agent-lens' hook --agent hermes").unwrap();
+        assert!(config("hermes", "& 'aiguard.exe'").is_err());
+        let hermes_config = config("hermes", "'aiguard' hook --agent hermes").unwrap();
         assert_eq!(
             hermes_config["hooks"]["pre_tool_call"][0]["fail_closed"],
             true
@@ -684,7 +684,7 @@ mod tests {
         assert!(hermes_config["hooks"]["post_tool_call"][0]
             .get("fail_closed")
             .is_none());
-        let config = config("codex", "agent-lens hook --agent codex").unwrap();
+        let config = config("codex", "aiguard hook --agent codex").unwrap();
         assert_eq!(config["hooks"]["SessionEnd"][0]["hooks"][0]["timeout"], 3);
         assert_eq!(config["hooks"]["Interrupt"][0]["hooks"][0]["timeout"], 3);
     }

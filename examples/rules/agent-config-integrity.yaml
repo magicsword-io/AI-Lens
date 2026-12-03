@@ -15,19 +15,19 @@ rules:
     action: audit
 
   - id: integrity-policy-write
-    description: Block direct writes to default Lens state and illustrated policy paths.
+    description: Block direct writes to default aiguard state and illustrated policy paths.
     tool_pattern: '(?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$'
-    path_pattern: '(?i)(^|/)(\.agent-lens/(config\.json|control\.lock)|examples/rules/[^/]+\.ya?ml|agent-lens(-rules|-policy)?\.ya?ml)$'
+    path_pattern: '(?i)(^|/)(\.aiguard/(config\.json|control\.lock)|examples/rules/[^/]+\.ya?ml|aiguard(-rules|-policy)?\.ya?ml)$'
     action: block
 
   - id: integrity-engine-binary-write
-    description: Block direct writes to the named Lens executable and engine library.
+    description: Block direct writes to the named aiguard executable and engine library.
     tool_pattern: '(?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$'
-    path_pattern: '(?i)(^|/)(agent-lens(\.exe)?|agent_lens_engine\.dll|libagent_lens_engine\.(so|dylib))$'
+    path_pattern: '(?i)(^|/)(aiguard(\.exe)?|aiguard_engine\.dll|libaiguard_engine\.(so|dylib))$'
     action: block
 
   - id: integrity-shell-config-references
-    description: Audit literal agent settings, instruction, and Lens policy shell references.
+    description: Audit literal agent settings, instruction, and aiguard policy shell references.
     tool_pattern: '(?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$'
-    content_pattern: '(?i)(^|[^A-Za-z0-9_])(\.claude[/\\](settings(\.local)?\.json|hooks[/\\])|\.codex[/\\](config\.toml|hooks(\.json|[/\\]))|\.gemini[/\\](settings\.json|hooks[/\\])|\.cursor[/\\]hooks\.json|\.github[/\\]hooks[/\\]|\.copilot[/\\](config\.json|hooks[/\\])|\.hermes[/\\](config\.ya?ml|hooks[/\\]|plugins[/\\])|AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.agent-lens[/\\](config\.json|control\.lock)|examples[/\\]rules[/\\]|agent-lens(-rules|-policy)?\.ya?ml)'
+    content_pattern: '(?i)(^|[^A-Za-z0-9_])(\.claude[/\\](settings(\.local)?\.json|hooks[/\\])|\.codex[/\\](config\.toml|hooks(\.json|[/\\]))|\.gemini[/\\](settings\.json|hooks[/\\])|\.cursor[/\\]hooks\.json|\.github[/\\]hooks[/\\]|\.copilot[/\\](config\.json|hooks[/\\])|\.hermes[/\\](config\.ya?ml|hooks[/\\]|plugins[/\\])|AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.aiguard[/\\](config\.json|control\.lock)|examples[/\\]rules[/\\]|aiguard(-rules|-policy)?\.ya?ml)'
     action: audit

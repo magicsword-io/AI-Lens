@@ -33,8 +33,8 @@ Selectors within a rule combine with AND; any matching block wins over audit.
 See [the schema and matching semantics](rules.md).
 
 ```sh
-agent-lens rules-check --rules examples/rules/credential-stores.yaml
-agent-lens --state .agent-lens-lab start --output events.jsonl \
+aiguard rules-check --rules examples/rules/credential-stores.yaml
+aiguard --state .aiguard-lab start --output events.jsonl \
   --rules examples/rules/credential-stores.yaml
 ```
 
@@ -141,14 +141,14 @@ rule audits paths without guessing whether a shell command writes them.
 | --- | --- | --- | --- |
 | `integrity-agent-config-write` | Block illustrated agent settings, hook, and plugin writes. | `Write` path `~/.claude/settings.json`, `~/.codex/config.toml`, `~/.hermes/config.yaml`, or `~/.gemini/settings.json` | `Write` path `/work/src/settings.rs` |
 | `integrity-instructions-write` | Audit instruction/personality edits. | `Edit` path `AGENTS.md`, `CLAUDE.md`, `SOUL.md`, or `GEMINI.md` | `Edit` path `README.md` |
-| `integrity-policy-write` | Block default Lens-state and illustrated policy-file writes. | `Write` path `.agent-lens/config.json` or `examples/rules/custom.yaml` | `Write` path `examples/events/sample.json` |
-| `integrity-engine-binary-write` | Block writes to the named Lens host/library files. | `Write` path `agent_lens_engine.dll` | `Write` path `engine-notes.md` |
+| `integrity-policy-write` | Block default aiguard-state and illustrated policy-file writes. | `Write` path `.aiguard/config.json` or `examples/rules/custom.yaml` | `Write` path `examples/events/sample.json` |
+| `integrity-engine-binary-write` | Block writes to the named aiguard host/library files. | `Write` path `aiguard_engine.dll` | `Write` path `engine-notes.md` |
 | `integrity-shell-config-references` | Audit literal configuration/instruction references. | `cat ~/.codex/config.toml` | `cat src/main.rs` |
 
 The settings rule includes Claude local settings and hook directories, Codex
 `hooks.json` and hook directories, Hermes hook/plugin directories, and Gemini
 `.gemini/settings.json` and hook directories. Instruction
-patterns include `AGENTS.override.md` and `.claude/rules/*.md` descendants. Lens
+patterns include `AGENTS.override.md` and `.claude/rules/*.md` descendants. aiguard
 binary names cover Windows, Linux, and macOS. Path patterns are case-insensitive
 and accept normalized Windows separators.
 

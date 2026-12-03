@@ -3,12 +3,12 @@ use serde_json::{json, Map, Value};
 
 pub fn base(source: &str, signal: &str, event_name: &str) -> Value {
     json!({
-        "schema": "agent-lens.telemetry.v1", "schema_version": 1,
+        "schema": "aiguard.telemetry.v1", "schema_version": 1,
         "source": source, "signal": signal,
         "event_name": text(&json!(event_name)).unwrap_or_else(|| "unknown".into()),
         "enforcement": "observe_only",
         "observed_at": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
-        "observer": {"name":"agent-lens", "version":env!("CARGO_PKG_VERSION")},
+        "observer": {"name":"aiguard", "version":env!("CARGO_PKG_VERSION")},
     })
 }
 

@@ -17,8 +17,8 @@
     "Team or Enterprise plan; an authorized admin configures monitoring.",
     "Deploy the content policy through approved device management, not this JSON worksheet; restart Desktop to apply it.",
     "Start a new Cowork session after saving collector settings.",
-    "The exporter runs in the Cowork runtime. Its loopback is not the host running Agent Lens.",
-    "Use an authenticated reachable collector; forward from that collector to same-host Lens --source claude-cowork-otel.",
+    "The exporter runs in the Cowork runtime. Its loopback is not the host running AI Agent Guardrails.",
+    "Use an authenticated reachable collector; forward from that collector to same-host aiguard --source claude-cowork-otel.",
     "Code tab and terminal Claude Code require their own telemetry configuration.",
     "Email, connected-folder paths and API error messages can still appear with content capture off."
   ]

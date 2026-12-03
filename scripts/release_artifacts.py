@@ -54,16 +54,16 @@ def prepare(input_dir: Path, output_dir: Path, tag: str, source: str) -> None:
         raise ValueError("expected a stable vX.Y.Z tag")
     if not re.fullmatch(r"[0-9a-f]{40}", source):
         raise ValueError("expected full source commit SHA")
-    expected_dirs = {f"agent-lens-{name}" for name in PLATFORMS}
+    expected_dirs = {f"aiguard-{name}" for name in PLATFORMS}
     if {path.name for path in input_dir.iterdir()} != expected_dirs:
         raise ValueError("missing or unexpected platform artifact")
     verified = []
     reports = []
     for target, arch in PLATFORMS.items():
-        directory = input_dir / f"agent-lens-{target}"
+        directory = input_dir / f"aiguard-{target}"
         # upload-artifact preserves dist/ because reports share the repo root.
         packages = directory / "dist"
-        name = f"agent-lens-{tag[1:]}-{target}-{arch}.zip"
+        name = f"aiguard-{tag[1:]}-{target}-{arch}.zip"
         archive = packages / name
         if {p.name for p in packages.glob("*.zip")} != {name}:
             raise ValueError(f"unexpected package inventory: {target}")
@@ -86,7 +86,7 @@ def prepare(input_dir: Path, output_dir: Path, tag: str, source: str) -> None:
     (output_dir / "SHA256SUMS").write_text("".join(f"{digest}  {path.name}\n" for path, digest in verified))
     (output_dir / "build-provenance.json").write_text(json.dumps({
         "source": source, "tag": tag,
-        "workflow_run": f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'magicsword-io/AI-Lens')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}",
+        "workflow_run": f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'magicsword-io/ai-agent-guardrails')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}",
         "builds": reports,
     }, indent=2) + "\n")
 

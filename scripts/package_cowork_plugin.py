@@ -19,8 +19,8 @@ MAX_MEMBER = 64 * 1024 * 1024
 MAX_MEMBERS = 512
 EVENTS = ("SessionStart", "SessionEnd", "PreToolUse", "PostToolUse", "PostToolUseFailure")
 SELECTED = {
-    "agent-lens": "scripts/runtime/linux-x86_64/agent-lens",
-    "libagent_lens_engine.so": "scripts/runtime/linux-x86_64/libagent_lens_engine.so",
+    "aiguard": "scripts/runtime/linux-x86_64/aiguard",
+    "libaiguard_engine.so": "scripts/runtime/linux-x86_64/libaiguard_engine.so",
     "examples/rules/default.yaml": "scripts/rules.yaml",
     "LICENSE": "LICENSE",
     "NOTICE": "NOTICE",
@@ -34,9 +34,9 @@ def digest(data: bytes) -> str:
 def read_release(archive: Path, expected: str) -> tuple[str, dict[str, bytes], dict]:
     if not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
         raise ValueError("--sha256 must be the published 64-character SHA-256")
-    match = re.fullmatch(r"agent-lens-([0-9]+\.[0-9]+\.[0-9]+)-linux-x86_64\.zip", archive.name)
+    match = re.fullmatch(r"aiguard-([0-9]+\.[0-9]+\.[0-9]+)-linux-x86_64\.zip", archive.name)
     if not match:
-        raise ValueError("input must be an agent-lens-VERSION-linux-x86_64.zip release")
+        raise ValueError("input must be an aiguard-VERSION-linux-x86_64.zip release")
     if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > MAX_ARCHIVE:
         raise ValueError("release must be a regular non-symlinked ZIP no larger than 100 MiB")
     with archive.open("rb") as stream:
@@ -90,8 +90,8 @@ def json_bytes(value: object) -> bytes:
 
 def package(archive: Path, expected: str, output: Path) -> dict:
     version, files, provenance = read_release(archive, expected)
-    template = ROOT / "examples/cowork-plugin/scripts/lens-hook.sh"
-    files["scripts/lens-hook.sh"] = template.read_bytes().replace(
+    template = ROOT / "examples/cowork-plugin/scripts/aiguard-hook.sh"
+    files["scripts/aiguard-hook.sh"] = template.read_bytes().replace(
         b"@SOURCE_SHA256@", provenance["release_archive_sha256"].encode()
     )
     manifest = json.loads((ROOT / "examples/cowork-plugin/.claude-plugin/plugin.json").read_text())
@@ -101,7 +101,7 @@ def package(archive: Path, expected: str, output: Path) -> dict:
     for event in EVENTS:
         command = {
             "type": "command", "command": "/bin/sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/lens-hook.sh", event], "timeout": 30,
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/aiguard-hook.sh", event], "timeout": 30,
         }
         if event == "PreToolUse":
             command["onFailure"] = "block"
@@ -121,7 +121,7 @@ def package(archive: Path, expected: str, output: Path) -> dict:
                     entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
                     entry.create_system = 3
                     entry.compress_type = zipfile.ZIP_DEFLATED
-                    mode = 0o755 if name in ("scripts/lens-hook.sh", SELECTED["agent-lens"]) else 0o644
+                    mode = 0o755 if name in ("scripts/aiguard-hook.sh", SELECTED["aiguard"]) else 0o644
                     entry.external_attr = (stat.S_IFREG | mode) << 16
                     bundle.writestr(entry, data)
     except Exception:

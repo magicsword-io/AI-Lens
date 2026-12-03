@@ -1,4 +1,4 @@
-//! Pure normalization, policy evaluation, and privacy filtering for Agent Lens.
+//! Pure normalization, policy evaluation, and privacy filtering for AI Agent Guardrails.
 
 pub mod adapters;
 mod ffi;
@@ -138,7 +138,7 @@ pub fn process(request: &Value) -> Result<Value> {
         &request.agent,
         &normalized.hook_event,
         blocked,
-        "Blocked by Agent Lens policy",
+        "Blocked by AI Agent Guardrails policy",
     );
     Ok(json!({"event": event, "response": response, "blocked": blocked}))
 }

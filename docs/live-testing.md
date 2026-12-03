@@ -26,7 +26,7 @@ python3 scripts/live_smoke.py --agent hermes --model gpt-5.4-mini \
 ```
 
 Use `--client /absolute/path/to/hermes` or `--client /absolute/path/to/codex` for a
-client outside PATH. Use `--binary /absolute/path/to/extracted/agent-lens` to test
+client outside PATH. Use `--binary /absolute/path/to/extracted/aiguard` to test
 a downloaded package. These paths are test-runner arguments; production hook
 configuration only needs the AI Agent Guardrails executable's absolute path.
 
@@ -66,7 +66,7 @@ the test operator. This automation uses the documented
 `--dangerously-bypass-hook-trust` flag for that invocation. It does not save hook
 trust or alter your normal Codex settings. Interactive installations should use
 `/hooks` to review and trust the definitions. The flag is **not** part of AI
-Lens's generated production configuration and does not establish that interactive
+aiguard's generated production configuration and does not establish that interactive
 onboarding was tested. See [official Codex hooks](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
 
 Hermes uses native `--accept-hooks` for the reviewed, temporary profile. With
@@ -113,7 +113,7 @@ explicit generated hooks, an empty MCP configuration, normal permissions, and a
 `Write` tool allowlist. It does not use `--bare`, which disables settings hooks.
 
 ```sh
-python3 scripts/claude_live_smoke.py --binary target/release/agent-lens \
+python3 scripts/claude_live_smoke.py --binary target/release/aiguard \
   --model claude-haiku-4-5 --report .context/claude-live.json
 python3 scripts/claude_live_smoke_test.py
 ```
@@ -122,7 +122,7 @@ The default limit is four turns, 180 seconds, and an estimated $0.50 budget.
 Choose a model available to your account. The independent oracle requires an
 exact allowed file, an absent denied file, native pre/post/session events, and
 matching tool IDs. Raw client output stays in memory; `--save-events` saves only
-strictly validated metadata. The runner stops Lens and deletes temporary client
+strictly validated metadata. The runner stops aiguard and deletes temporary client
 settings after the run. Windows and interactive trust onboarding are outside
 this runner's scope.
 
@@ -133,14 +133,14 @@ expected failure separate from the positive run.
 ## Account-free native Copilot CLI (Linux)
 
 This test uses the actual CLI configuration loader and `create` tool with
-synthetic loopback model responses, plus the real Lens executable/library.
+synthetic loopback model responses, plus the real aiguard executable/library.
 Use a disposable Linux runner with network-namespace privileges and build both
 workspace crates first:
 
 ```sh
 npm install --prefix .context/copilot-native/sdk --ignore-scripts --no-package-lock \
   --no-audit --no-fund --save-exact @github/copilot@1.0.105 @github/copilot-sdk@1.0.28
-python3 scripts/copilot_native_offline.py --binary target/debug/agent-lens
+python3 scripts/copilot_native_offline.py --binary target/debug/aiguard
 ```
 
 The harness requires `unshare` or its documented privilege equivalent. It
@@ -165,10 +165,10 @@ then stop the listener and verify exporter failure/recovery behavior.
 
 Cowork and Cursor exports may originate in VM/cloud/server environments. Route
 them through an authenticated HTTPS collector reachable from that environment,
-then forward a dedicated pipeline to same-host Lens. Admin-UI JSON worksheets
+then forward a dedicated pipeline to same-host aiguard. Admin-UI JSON worksheets
 are guidance, not vendor configuration files. Validate Collector configuration
 against the installed version and verify uncompressed HTTP/1.1 with
-`Content-Length` on the Lens-facing hop.
+`Content-Length` on the aiguard-facing hop.
 
 For audit feeds, use the source guide's enterprise/admin credentials and a small
 explicit UTC window containing known activity. Ordinary inference keys do not
@@ -184,11 +184,11 @@ The [installed-client follow-up](verification.md#installed-client-follow-up--oct
 records Cursor 3.27.22 on Windows ARM64 and Cowork through Claude Desktop 4.29.0
 cloud tasks. Keep these client/runtime results separate from callback replay.
 
-For Cursor, generate project hooks using the actual Windows Lens executable and
+For Cursor, generate project hooks using the actual Windows aiguard executable and
 `--shell powershell`, preserve existing entries, and complete workspace trust.
 Compare exact allowed file contents with an absent denied harmless path. A
 Read precheck denial proves that Read was blocked; do not describe it as a Write
-denial. Stop Lens, repeat with a distinct harmless control path, restore the same
+denial. Stop aiguard, repeat with a distinct harmless control path, restore the same
 policy, and require another denied side effect. Retain metadata-only logs and
 independent file checks. Session IDs alone do not establish tool-call linkage.
 
@@ -205,7 +205,7 @@ plugin pass does not qualify a different ZIP.
 
 
 The authenticated Copilot Windows follow-up used CLI 1.0.105 ARM64 with v0.3.1
-x64 Lens under emulation. Keep the generated direct-exec hook configuration,
+x64 aiguard under emulation. Keep the generated direct-exec hook configuration,
 normal workspace trust, write approval, and workspace-path checks. Expose the
 actual `apply_patch` tool and pair exact allowed contents with absent denied
 paths, then repeat with policy stopped and restored. Preserve the artifact's CI

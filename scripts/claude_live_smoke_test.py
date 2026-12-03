@@ -21,7 +21,7 @@ class ClaudeLiveSmokeTests(unittest.TestCase):
         def row(event, phase, **fields):
             return dict(schema_version=1, agent='claude', hook_event=event, phase=phase,
                         decision='allow', matched_rules=[], enforcement='supported',
-                        observer={'name': 'agent-lens', 'version': '0.2.0'},
+                        observer={'name': 'aiguard', 'version': '0.2.0'},
                         timestamp='2026-10-29T12:00:00Z', session_id='session-1', **fields)
         rows = [row('SessionStart', 'lifecycle'),
                 row('PreToolUse', 'pre', tool_name='Write', tool_use_id='tool-1'),
@@ -113,9 +113,9 @@ class ClaudeLiveSmokeTests(unittest.TestCase):
     def test_operational_error_cannot_leave_stale_pass_or_sensitive_message(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            binary = base / 'agent-lens'
+            binary = base / 'aiguard'
             binary.write_text('binary')
-            library = base / ('libagent_lens_engine.dylib' if smoke.platform.system() == 'Darwin' else 'libagent_lens_engine.so')
+            library = base / ('libaiguard_engine.dylib' if smoke.platform.system() == 'Darwin' else 'libaiguard_engine.so')
             library.write_text('library')
             report = base / 'result.json'
             report.write_text('{"result":"PASS"}')
@@ -132,9 +132,9 @@ class ClaudeLiveSmokeTests(unittest.TestCase):
         for case in cases:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)
-                binary = base / 'agent-lens'
+                binary = base / 'aiguard'
                 binary.write_text('binary')
-                library = base / ('libagent_lens_engine.dylib' if smoke.platform.system() == 'Darwin' else 'libagent_lens_engine.so')
+                library = base / ('libaiguard_engine.dylib' if smoke.platform.system() == 'Darwin' else 'libaiguard_engine.so')
                 library.write_text('library')
                 report = base / 'result.json'
                 report.write_text('{"result":"PASS"}')
@@ -163,7 +163,7 @@ class ClaudeLiveSmokeTests(unittest.TestCase):
                 self.assertNotIn('PRIVATE MODEL', report.read_text())
                 self.assertEqual(events.read_text(), '')
 
-    def test_client_failure_stops_lens_and_removes_isolated_state(self):
+    def test_client_failure_stops_aiguard_and_removes_isolated_state(self):
         commands = []
         def run(command, **kwargs):
             commands.append(command)
@@ -178,7 +178,7 @@ class ClaudeLiveSmokeTests(unittest.TestCase):
                                       max_budget_usd=0.5, timeout=10)
             with mock.patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'synthetic-key'}), mock.patch('claude_live_smoke.subprocess.run', side_effect=run), mock.patch('claude_live_smoke.common.run_client', side_effect=OSError('PRIVATE')):
                 with self.assertRaises(OSError):
-                    smoke.execute(args, 'claude', base / 'lens', base / 'report.json', summary, [])
+                    smoke.execute(args, 'claude', base / 'aiguard', base / 'report.json', summary, [])
             self.assertTrue(summary['cleanup']['host_stopped'])
             self.assertTrue(summary['cleanup']['temporary_state_removed'])
             self.assertEqual(commands[-1][-1], 'stop')

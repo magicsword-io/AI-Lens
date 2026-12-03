@@ -501,7 +501,7 @@
   },
   "windows_cleanup": {
     "initial_failures": "Gemini library unlink and extracted-package temporary EXE deletion failed with Windows access-denied during ARM64 emulation. Original failures retained locally.",
-    "diagnosis": "Normal Archive file attributes, adequate ACL, no Restart Manager locking processes or remaining Lens process; delayed same-user removal succeeded.",
+    "diagnosis": "Normal Archive file attributes, adequate ACL, no Restart Manager locking processes or remaining aiguard process; delayed same-user removal succeeded.",
     "repair": "Test-only retry for Windows sharing/access errors; 1 second deadline, 50ms waits, permanent errors propagate. Python 3.9 detached-finalizer fallback covered.",
     "native_repaired_result": "Package smoke, Gemini27 and expected stopped-policy mutation passed.",
     "regressions": {
