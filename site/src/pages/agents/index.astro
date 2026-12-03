@@ -1,0 +1,50 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { href } from "../../data/project";
+import { pageTitle } from "../../data/brand";
+import { loadCatalog } from "../../data/catalog";
+
+const { adapters } = loadCatalog();
+const description = `${adapters.length} cooperative hook adapters for AI coding agents. Each page lists the registered events and which of them can request a denial.`;
+---
+
+<Layout
+  title={pageTitle("Coding agent hook adapters")}
+  description={description}
+  headline="Hook adapters"
+  active="agents"
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Agents", path: "agents/" },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs items={[{ name: "Home", path: "" }, { name: "Agents", path: "agents/" }]} />
+    <header class="page-intro">
+      <p class="eyebrow">{adapters.length} NATIVE ADAPTERS</p>
+      <h1>Hook adapters</h1>
+      <p>
+        These are cooperative hooks. A denial applies only when the client invokes the hook and honors the response.
+        Names such as Claude Code, Codex, Cursor, and Copilot identify compatible clients. They are not part of the product name.
+      </p>
+    </header>
+    <div class="entry-list">
+      {adapters.map((adapter) => (
+        <a class="entry-card" href={href(`agents/${adapter.id}/`)}>
+          <h2>{adapter.name}</h2>
+          <p>
+            <code>{adapter.id}</code>
+            {" · "}
+            {adapter.enforceable.length
+              ? `Preventive: ${adapter.enforceable.join(", ")}`
+              : "No preventive event"}
+            {" · "}
+            {adapter.events.length} registered events
+          </p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

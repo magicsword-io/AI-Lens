@@ -1,0 +1,40 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { href } from "../../data/project";
+import { pageTitle } from "../../data/brand";
+import { guides } from "../../data/catalog";
+
+const description =
+  "Notes on Claude Code hook behavior and local audit logging, written from the AI Agent Guardrails repository docs.";
+---
+
+<Layout
+  title={pageTitle("Guides")}
+  description={description}
+  headline="Guides"
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Guides", path: "guides/" },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs items={[{ name: "Home", path: "" }, { name: "Guides", path: "guides/" }]} />
+    <header class="page-intro">
+      <p class="eyebrow">FROM THE REPOSITORY DOCS</p>
+      <h1>Guides</h1>
+      <p>
+        These pages restate behavior that the repository already documents. They do not add a certification, a coverage percentage, or a sandbox claim.
+      </p>
+    </header>
+    <div class="entry-list">
+      {guides.map((guide) => (
+        <a class="entry-card" href={href(`guides/${guide.slug}/`)}>
+          <h2>{guide.title}</h2>
+          <p>{guide.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,794 @@
+# AI Agent Guardrails
+
+> 30 rules, 7 adapters, and 11 telemetry sources from the same records as the site.
+
+Discovery index: https://aiagentguardrails.io/llms.txt
+
+Rules are reviewable examples. A denial applies only when a supported client invokes the hook and honors the response. Telemetry is observation-only.
+
+## Rules
+
+# protect-env-files
+
+- Action: block
+- Pack: The essentials (`default`)
+- Page: https://aiagentguardrails.io/rules/protect-env-files/
+- Source: examples/rules/default.yaml
+- Description: Demonstrate protection of direct file-tool access to .env files.
+- Agents: claude, codex, hermes, gemini, cursor, copilot, cowork
+- Tool pattern: ^(Read|Write|Edit|MultiEdit|read_file|write_file|replace|apply_patch|patch|view|create|edit|str_replace_editor)$
+- Path pattern: (?i)(^|/)\.env(\.[^/]*)?$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# protect-shell-env
+
+- Action: block
+- Pack: The essentials (`default`)
+- Page: https://aiagentguardrails.io/rules/protect-shell-env/
+- Source: examples/rules/default.yaml
+- Description: Best-effort detection of a literal .env name in shell input.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[^A-Za-z0-9_])\.env([^A-Za-z0-9_]|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# protect-credential-files
+
+- Action: block
+- Pack: The essentials (`default`)
+- Page: https://aiagentguardrails.io/rules/protect-credential-files/
+- Source: examples/rules/default.yaml
+- Description: Demonstrate direct file-tool checks for common credential paths.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: ^(Read|Write|Edit|MultiEdit|read_file|write_file|replace|apply_patch|patch|view|create|edit|str_replace_editor)$
+- Path pattern: (?i)(^|/)(\.aws/credentials|id_rsa|id_ed25519)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# demo-marker
+
+- Action: block
+- Pack: The essentials (`default`)
+- Page: https://aiagentguardrails.io/rules/demo-marker/
+- Source: examples/rules/default.yaml
+- Description: Harmless sentinel for synthetic block demonstrations.
+- Agents: no agent selector; other selectors still have to match
+- Content pattern: AGENT_LENS_BLOCK_DEMO
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# audit-shell-tools
+
+- Action: audit
+- Pack: The essentials (`default`)
+- Page: https://aiagentguardrails.io/rules/audit-shell-tools/
+- Source: examples/rules/default.yaml
+- Description: Record shell-tool rule matches while allowing the tool call.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# cred-cloud-stores
+
+- Action: block
+- Pack: Credential stores (`credential-stores`)
+- Page: https://aiagentguardrails.io/rules/cred-cloud-stores/
+- Source: examples/rules/credential-stores.yaml
+- Description: Direct file-tool access to common AWS, Azure, and gcloud auth stores.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(read|write|edit|multiedit|read_file|write_file|edit_file|replace|apply_patch|patch|view|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(\.aws/(credentials|config)|\.azure/(accessTokens\.json|msal_token_cache\.(json|bin))|gcloud/(application_default_credentials\.json|credentials\.db|access_tokens\.db))$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# cred-kube-config
+
+- Action: block
+- Pack: Credential stores (`credential-stores`)
+- Page: https://aiagentguardrails.io/rules/cred-kube-config/
+- Source: examples/rules/credential-stores.yaml
+- Description: Direct file-tool access to the default Kubernetes client configuration.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(read|write|edit|multiedit|read_file|write_file|edit_file|replace|apply_patch|patch|view|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)\.kube/config$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# cred-package-vcs-stores
+
+- Action: block
+- Pack: Credential stores (`credential-stores`)
+- Page: https://aiagentguardrails.io/rules/cred-package-vcs-stores/
+- Source: examples/rules/credential-stores.yaml
+- Description: Direct file-tool access to common package, registry, and Git auth files.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(read|write|edit|multiedit|read_file|write_file|edit_file|replace|apply_patch|patch|view|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(\.docker/config\.json|\.npmrc|\.pypirc|\.git-credentials|\.netrc|_netrc|gh/hosts\.ya?ml)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# cred-ssh-private-keys
+
+- Action: block
+- Pack: Credential stores (`credential-stores`)
+- Page: https://aiagentguardrails.io/rules/cred-ssh-private-keys/
+- Source: examples/rules/credential-stores.yaml
+- Description: Direct file-tool access to default SSH private-key filenames.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(read|write|edit|multiedit|read_file|write_file|edit_file|replace|apply_patch|patch|view|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)\.ssh/id_(rsa|dsa|ecdsa|ed25519)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# cred-shell-store-references
+
+- Action: audit
+- Pack: Credential stores (`credential-stores`)
+- Page: https://aiagentguardrails.io/rules/cred-shell-store-references/
+- Source: examples/rules/credential-stores.yaml
+- Description: Audit literal shell references to the illustrated credential stores.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[^A-Za-z0-9_])(\.aws[/\\](credentials|config)|\.azure[/\\](accessTokens\.json|msal_token_cache\.(json|bin))|gcloud[/\\](application_default_credentials\.json|credentials\.db|access_tokens\.db)|\.kube[/\\]config|\.docker[/\\]config\.json|\.npmrc|\.pypirc|\.git-credentials|\.netrc|_netrc|gh[/\\]hosts\.ya?ml|\.ssh[/\\]id_(rsa|dsa|ecdsa|ed25519))([^A-Za-z0-9_.-]|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-root-delete
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-root-delete/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block common recursive force-delete forms targeting root or home.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(sudo\s+)?(/bin/)?rm\s+(-rf|-fr)\s+(/(\*)?|~)(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-powershell-root-delete
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-powershell-root-delete/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block explicit recursive forced removal of a Windows drive root.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(Remove-Item|ri|del)\s+(-Recurse\s+-Force|-Force\s+-Recurse)\s+(-Path\s+|-LiteralPath\s+)?["']?[A-Z]:[/\\]\*?["']?(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-git-hard-reset
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-git-hard-reset/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block the literal git reset --hard command form.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)git\s+reset\s+--hard(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-git-clean-force
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-git-clean-force/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block git clean with a force flag in the first option group.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)git\s+clean\s+(-[A-Za-z]*f[A-Za-z]*|--force)(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-git-force-push
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-git-force-push/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block raw -f or --force git push flags, excluding --force-with-lease.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)git\s+push(\s+[^;\r\n ]+){0,4}\s+(-f|--force)(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# destructive-raw-disk-write
+
+- Action: block
+- Pack: Destructive operations (`destructive-operations`)
+- Page: https://aiagentguardrails.io/rules/destructive-raw-disk-write/
+- Source: examples/rules/destructive-operations.yaml
+- Description: Block literal dd outputs or mkfs targets on common Linux disk devices.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(sudo\s+)?(dd\s+[^;\r\n]{0,192}\bof=["']?/dev/(sd[a-z]|vd[a-z]|xvd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)(p?[0-9]+)?(["']|\s|$)|mkfs(\.[a-z0-9]+)?\s+(-[a-z0-9]+\s+){0,3}/dev/(sd[a-z]|vd[a-z]|xvd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)(p?[0-9]+)?(\s|$))
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# exec-remote-pipe-shell
+
+- Action: block
+- Pack: Execution & network (`execution-and-network`)
+- Page: https://aiagentguardrails.io/rules/exec-remote-pipe-shell/
+- Source: examples/rules/execution-and-network.yaml
+- Description: Block a literal HTTP curl/wget download piped directly to a shell.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(curl|wget)\s+[^;\r\n|]{0,96}https?://[^;\r\n|]{1,96}\|\s*(sudo\s+)?(sh|bash|zsh|pwsh|powershell)(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# exec-outbound-upload
+
+- Action: audit
+- Pack: Execution & network (`execution-and-network`)
+- Page: https://aiagentguardrails.io/rules/exec-outbound-upload/
+- Source: examples/rules/execution-and-network.yaml
+- Description: Audit curl upload/body flags and wget post-file references.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(curl\s+[^;\r\n]{0,96}(-T|--upload-file|-F|--form|--data-binary|--data|-d)([=\s]|$)|wget\s+[^;\r\n]{0,96}--post-file([=\s]|$))
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# exec-ssh-scp
+
+- Action: audit
+- Pack: Execution & network (`execution-and-network`)
+- Page: https://aiagentguardrails.io/rules/exec-ssh-scp/
+- Source: examples/rules/execution-and-network.yaml
+- Description: Audit common remote login, copy, and synchronization command names.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(/usr/bin/)?(ssh|scp|sftp|rsync)\s+
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# exec-privileged-command
+
+- Action: audit
+- Pack: Execution & network (`execution-and-network`)
+- Page: https://aiagentguardrails.io/rules/exec-privileged-command/
+- Source: examples/rules/execution-and-network.yaml
+- Description: Audit sudo/doas/runas and an explicit PowerShell RunAs verb.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)((^|[;&|]\s*)(sudo|doas|runas)(\s|$)|(^|[;&|]\s*)Start-Process\s+[^;\r\n]{0,160}-Verb\s+RunAs(\s|$))
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# exec-permission-changes
+
+- Action: audit
+- Pack: Execution & network (`execution-and-network`)
+- Page: https://aiagentguardrails.io/rules/exec-permission-changes/
+- Source: examples/rules/execution-and-network.yaml
+- Description: Audit common filesystem permission and ownership command names.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[;&|]\s*)(sudo\s+)?(chmod|chown|chgrp|icacls|Set-Acl)(\s|$)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# integrity-agent-config-write
+
+- Action: block
+- Pack: Configuration integrity (`agent-config-integrity`)
+- Page: https://aiagentguardrails.io/rules/integrity-agent-config-write/
+- Source: examples/rules/agent-config-integrity.yaml
+- Description: Block direct writes to illustrated agent settings, hooks, and plugins.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(\.claude/(settings(\.local)?\.json|hooks/.+)|\.codex/(config\.toml|hooks\.json|hooks/.+)|\.gemini/(settings\.json|hooks/.+)|\.cursor/hooks\.json|\.github/hooks/[^/]+\.json|\.copilot/(config\.json|hooks/[^/]+\.json)|\.hermes/(config\.ya?ml|hooks/.+|plugins/.+))$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# integrity-instructions-write
+
+- Action: audit
+- Pack: Configuration integrity (`agent-config-integrity`)
+- Page: https://aiagentguardrails.io/rules/integrity-instructions-write/
+- Source: examples/rules/agent-config-integrity.yaml
+- Description: Audit direct edits to common agent instruction and personality files.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.claude/rules/.+\.md)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# integrity-policy-write
+
+- Action: block
+- Pack: Configuration integrity (`agent-config-integrity`)
+- Page: https://aiagentguardrails.io/rules/integrity-policy-write/
+- Source: examples/rules/agent-config-integrity.yaml
+- Description: Block direct writes to default Lens state and illustrated policy paths.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(\.agent-lens/(config\.json|control\.lock)|examples/rules/[^/]+\.ya?ml|agent-lens(-rules|-policy)?\.ya?ml)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# integrity-engine-binary-write
+
+- Action: block
+- Pack: Configuration integrity (`agent-config-integrity`)
+- Page: https://aiagentguardrails.io/rules/integrity-engine-binary-write/
+- Source: examples/rules/agent-config-integrity.yaml
+- Description: Block direct writes to the named Lens executable and engine library.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
+- Path pattern: (?i)(^|/)(agent-lens(\.exe)?|agent_lens_engine\.dll|libagent_lens_engine\.(so|dylib))$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# integrity-shell-config-references
+
+- Action: audit
+- Pack: Configuration integrity (`agent-config-integrity`)
+- Page: https://aiagentguardrails.io/rules/integrity-shell-config-references/
+- Source: examples/rules/agent-config-integrity.yaml
+- Description: Audit literal agent settings, instruction, and Lens policy shell references.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
+- Content pattern: (?i)(^|[^A-Za-z0-9_])(\.claude[/\\](settings(\.local)?\.json|hooks[/\\])|\.codex[/\\](config\.toml|hooks(\.json|[/\\]))|\.gemini[/\\](settings\.json|hooks[/\\])|\.cursor[/\\]hooks\.json|\.github[/\\]hooks[/\\]|\.copilot[/\\](config\.json|hooks[/\\])|\.hermes[/\\](config\.ya?ml|hooks[/\\]|plugins[/\\])|AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.agent-lens[/\\](config\.json|control\.lock)|examples[/\\]rules[/\\]|agent-lens(-rules|-policy)?\.ya?ml)
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# restricted-mcp-network-tools
+
+- Action: audit
+- Pack: Named tool controls (`restricted-tools`)
+- Page: https://aiagentguardrails.io/rules/restricted-mcp-network-tools/
+- Source: examples/rules/restricted-tools.yaml
+- Description: Audit illustrated fetch/http/web MCP request and search tools.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: ^(MCP:)?mcp_{1,2}(fetch|http|web)_{1,2}(fetch|fetch_url|get|post|request|search)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# restricted-browser-tools
+
+- Action: audit
+- Pack: Named tool controls (`restricted-tools`)
+- Page: https://aiagentguardrails.io/rules/restricted-browser-tools/
+- Source: examples/rules/restricted-tools.yaml
+- Description: Audit illustrated browser navigation, interaction, and script tools.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: ^(MCP:)?(browser|browser_navigate|browser_click|mcp_{1,2}playwright_{1,2}browser_(navigate|click|fill_form|evaluate|run_code)|mcp_{1,2}puppeteer_{1,2}puppeteer_(navigate|click|evaluate))$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# restricted-browser-script
+
+- Action: block
+- Pack: Named tool controls (`restricted-tools`)
+- Page: https://aiagentguardrails.io/rules/restricted-browser-script/
+- Source: examples/rules/restricted-tools.yaml
+- Description: Block named Playwright page evaluation and browser code tools.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: ^(MCP:)?mcp_{1,2}playwright_{1,2}browser_(evaluate|run_code)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+---
+
+# restricted-delegation
+
+- Action: audit
+- Pack: Named tool controls (`restricted-tools`)
+- Page: https://aiagentguardrails.io/rules/restricted-delegation/
+- Source: examples/rules/restricted-tools.yaml
+- Description: Audit illustrated task and subagent delegation tools.
+- Agents: no agent selector; other selectors still have to match
+- Tool pattern: ^(MCP:)?(Task|Agent|task|spawn_agent|delegate_task|mcp_{1,2}agents_{1,2}delegate)$
+
+This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
+
+## Agents
+
+# Claude Code (`claude`)
+
+Synchronous command hooks. config prints a snippet to merge into Claude Code settings. It does not edit those files, enable hooks, or approve trust.
+
+- Page: https://aiagentguardrails.io/agents/claude/
+- Preventive events: PreToolUse, PermissionRequest
+
+## Registered events
+- `SessionStart` (lifecycle, not preventive)
+- `Setup` (lifecycle, not preventive)
+- `InstructionsLoaded` (lifecycle, not preventive)
+- `UserPromptSubmit` (pre, not preventive)
+- `PreToolUse` (pre, preventive)
+- `PermissionRequest` (pre, preventive)
+- `PostToolUse` (post, not preventive)
+- `PostToolUseFailure` (post, not preventive)
+- `PostToolBatch` (post, not preventive)
+- `PermissionDenied` (post, not preventive)
+- `Notification` (lifecycle, not preventive)
+- `SubagentStart` (lifecycle, not preventive)
+- `SubagentStop` (lifecycle, not preventive)
+- `TaskCreated` (lifecycle, not preventive)
+- `TaskCompleted` (lifecycle, not preventive)
+- `Stop` (lifecycle, not preventive)
+- `StopFailure` (lifecycle, not preventive)
+- `TeammateIdle` (lifecycle, not preventive)
+- `ConfigChange` (lifecycle, not preventive)
+- `CwdChanged` (lifecycle, not preventive)
+- `DirectoryAdded` (lifecycle, not preventive)
+- `FileChanged` (lifecycle, not preventive)
+- `PreCompact` (pre, not preventive)
+- `PostCompact` (post, not preventive)
+- `SessionEnd` (lifecycle, not preventive)
+- `Elicitation` (pre, not preventive)
+- `ElicitationResult` (post, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# Codex (`codex`)
+
+Synchronous command hooks. config prints a snippet for review. It does not edit Codex settings or approve trust.
+
+- Page: https://aiagentguardrails.io/agents/codex/
+- Preventive events: PreToolUse, PermissionRequest
+
+## Registered events
+- `SessionStart` (lifecycle, not preventive)
+- `SessionEnd` (lifecycle, not preventive)
+- `SubagentStart` (lifecycle, not preventive)
+- `SubagentStop` (lifecycle, not preventive)
+- `PreToolUse` (pre, preventive)
+- `PermissionRequest` (pre, preventive)
+- `PostToolUse` (post, not preventive)
+- `PreCompact` (pre, not preventive)
+- `PostCompact` (post, not preventive)
+- `UserPromptSubmit` (pre, not preventive)
+- `Stop` (lifecycle, not preventive)
+- `Interrupt` (lifecycle, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# Hermes (`hermes`)
+
+Native shell hooks, not the asynchronous gateway HOOK.yaml surface and not a Python plugin bridge.
+
+- Page: https://aiagentguardrails.io/agents/hermes/
+- Preventive events: pre_tool_call
+
+## Registered events
+- `pre_tool_call` (pre, preventive)
+- `post_tool_call` (post, not preventive)
+- `pre_llm_call` (pre, not preventive)
+- `post_llm_call` (post, not preventive)
+- `pre_api_request` (pre, not preventive)
+- `post_api_request` (post, not preventive)
+- `api_request_error` (post, not preventive)
+- `pre_auxiliary_call` (pre, not preventive)
+- `post_auxiliary_call` (post, not preventive)
+- `on_session_start` (lifecycle, not preventive)
+- `on_session_end` (lifecycle, not preventive)
+- `on_session_finalize` (lifecycle, not preventive)
+- `on_session_reset` (lifecycle, not preventive)
+- `on_session_delete` (lifecycle, not preventive)
+- `subagent_start` (lifecycle, not preventive)
+- `subagent_stop` (lifecycle, not preventive)
+- `post_compaction` (post, not preventive)
+- `agent_loop_stopped` (lifecycle, not preventive)
+- `pre_approval_request` (pre, not preventive)
+- `post_approval_response` (post, not preventive)
+- `on_human_input_request` (pre, not preventive)
+- `on_human_input_resolved` (post, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# Gemini CLI (`gemini`)
+
+Gemini CLI command hooks. Model hooks are not registered. Antigravity is not supported.
+
+- Page: https://aiagentguardrails.io/agents/gemini/
+- Preventive events: BeforeTool
+
+## Registered events
+- `SessionStart` (lifecycle, not preventive)
+- `BeforeAgent` (pre, not preventive)
+- `BeforeToolSelection` (pre, not preventive)
+- `BeforeTool` (pre, preventive)
+- `AfterTool` (post, not preventive)
+- `AfterAgent` (post, not preventive)
+- `Notification` (lifecycle, not preventive)
+- `PreCompress` (pre, not preventive)
+- `SessionEnd` (lifecycle, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# Cursor (`cursor`)
+
+Native command hooks. Recorded checks used Cursor Desktop 3.27.22 on Windows. Cloud initial read-only turns run no hooks.
+
+- Page: https://aiagentguardrails.io/agents/cursor/
+- Preventive events: preToolUse
+
+## Registered events
+- `sessionStart` (lifecycle, not preventive)
+- `sessionEnd` (lifecycle, not preventive)
+- `preToolUse` (pre, preventive)
+- `postToolUse` (post, not preventive)
+- `postToolUseFailure` (post, not preventive)
+- `subagentStart` (lifecycle, not preventive)
+- `subagentStop` (lifecycle, not preventive)
+- `stop` (lifecycle, not preventive)
+- `preCompact` (pre, not preventive)
+- `afterAgentResponse` (post, not preventive)
+- `workspaceOpen` (lifecycle, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# GitHub Copilot CLI (`copilot`)
+
+Copilot CLI command hooks, not an IDE or cloud integration. Recorded checks used Copilot CLI 1.0.105 on Windows. Upstream hook timeouts fail open.
+
+- Page: https://aiagentguardrails.io/agents/copilot/
+- Preventive events: preToolUse
+
+## Registered events
+- `sessionStart` (lifecycle, not preventive)
+- `sessionEnd` (lifecycle, not preventive)
+- `preToolUse` (pre, preventive)
+- `postToolUse` (post, not preventive)
+- `postToolUseFailure` (post, not preventive)
+- `errorOccurred` (lifecycle, not preventive)
+- `userPromptSubmitted` (pre, not preventive)
+- `agentStop` (lifecycle, not preventive)
+- `subagentStart` (lifecycle, not preventive)
+- `subagentStop` (lifecycle, not preventive)
+- `preCompact` (pre, not preventive)
+- `notification` (lifecycle, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+---
+
+# Claude Cowork (`cowork`)
+
+Hooks-only Cowork plugin using the Claude command-hook wire format. Recorded checks used Claude Desktop 4.29.0 cloud tasks. A host-machine executable path does not reach that Linux runtime.
+
+- Page: https://aiagentguardrails.io/agents/cowork/
+- Preventive events: PreToolUse
+
+## Registered events
+- `SessionStart` (lifecycle, not preventive)
+- `PreToolUse` (pre, preventive)
+- `PostToolUse` (post, not preventive)
+- `PostToolUseFailure` (post, not preventive)
+- `SessionEnd` (lifecycle, not preventive)
+
+A registered event is not proof that an installed client emits it or honors a denial. Cooperative hooks apply only when that client invokes the hook.
+
+## Telemetry sources
+
+# Claude Code OTel (`claude-code-otel`)
+
+- Enforcement: observe_only
+- Modes: import, listen
+- Page: https://aiagentguardrails.io/telemetry/claude-code-otel/
+
+Claude Code runtime; authorized client use and shell, user, or managed telemetry configuration.
+
+OTLP import or local HTTP listener.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Claude Cowork OTel (`claude-cowork-otel`)
+
+- Enforcement: observe_only
+- Modes: import, listen
+- Page: https://aiagentguardrails.io/telemetry/claude-cowork-otel/
+
+Cowork runtime; a Team or Enterprise admin configures its own destination.
+
+OTLP import or an HTTP listener behind a reachable collector.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Codex OTel (`codex-otel`)
+
+- Enforcement: observe_only
+- Modes: import, listen
+- Page: https://aiagentguardrails.io/telemetry/codex-otel/
+
+Codex runtime; authorized client use and user or managed [otel] configuration.
+
+OTLP import or local HTTP listener.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Cursor runtime OTel (`cursor-runtime`)
+
+- Enforcement: observe_only
+- Modes: import, listen
+- Page: https://aiagentguardrails.io/telemetry/cursor-runtime/
+
+Cursor server-side runtime export; Enterprise team admin.
+
+OTLP import or an HTTP listener behind a public HTTPS collector.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Copilot OTel (`copilot-otel`)
+
+- Enforcement: observe_only
+- Modes: import, listen
+- Page: https://aiagentguardrails.io/telemetry/copilot-otel/
+
+Supported Copilot client runtime; local config or an enterprise-managed telemetry policy.
+
+OTLP import or local HTTP listener.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Cursor audit (`cursor-audit`)
+
+- Enforcement: observe_only
+- Modes: import, poll
+- Page: https://aiagentguardrails.io/telemetry/cursor-audit/
+
+Cursor account and team changes; Enterprise and team Admin API access.
+
+Provider JSON or JSONL import, and a bounded API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Copilot audit (`copilot-audit`)
+
+- Enforcement: observe_only
+- Modes: import, poll
+- Page: https://aiagentguardrails.io/telemetry/copilot-audit/
+
+GitHub Copilot audit category; Business or Enterprise entitlement and audit-read access.
+
+Provider JSON or JSONL import, and a bounded API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Anthropic Compliance (`anthropic-compliance`)
+
+- Enforcement: observe_only
+- Modes: import, poll
+- Page: https://aiagentguardrails.io/telemetry/anthropic-compliance/
+
+Anthropic Activity Feed; an enabled Compliance API and read:compliance_activities.
+
+Provider JSON or JSONL import, and a bounded API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# OpenAI API Platform audit (`openai-audit`)
+
+- Enforcement: observe_only
+- Modes: import, poll
+- Page: https://aiagentguardrails.io/telemetry/openai-audit/
+
+OpenAI API Platform user and configuration activity; an organization Admin API key.
+
+Provider JSON or JSONL import, and a bounded API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Gemini in Workspace (`google-gemini`)
+
+- Enforcement: observe_only
+- Modes: import, poll
+- Page: https://aiagentguardrails.io/telemetry/google-gemini/
+
+Gemini usage in Workspace applications; a supported Workspace edition and authorized Reports API access.
+
+Provider JSON or JSONL import, and a bounded API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+
+---
+
+# Copilot session stream (`copilot-session`)
+
+- Enforcement: observe_only
+- Modes: import
+- Page: https://aiagentguardrails.io/telemetry/copilot-session/
+
+GitHub streamed request and response records; eligible enterprise session-streaming preview.
+
+Provider JSON or JSONL import. There is no session-content API poll.
+
+Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.

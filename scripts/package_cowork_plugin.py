@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle a verified local Linux x64 AI Lens release ZIP as a Cowork cloud plugin."""
+"""Bundle a verified local Linux x64 AI Agent Guardrails release ZIP as a Cowork cloud plugin."""
 from __future__ import annotations
 
 import argparse

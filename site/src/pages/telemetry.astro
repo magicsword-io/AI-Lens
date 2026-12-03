@@ -1,26 +1,22 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import Downloads from "../components/Downloads.astro";
-import { href, source } from "../data/project";
-const sources = [
-  ["claude-code-otel", "Claude Code", "Local runtime · opt-in client configuration", "OTLP import / HTTP"],
-  ["claude-cowork-otel", "Claude Cowork", "Cowork runtime · Team / Enterprise admin", "OTLP via reachable collector"],
-  ["codex-otel", "Codex", "Local runtime · user or managed OTel config", "OTLP import / HTTP"],
-  ["cursor-runtime", "Cursor runtime", "Server-side OTel · Enterprise admin", "OTLP via public HTTPS collector"],
-  ["copilot-otel", "Copilot OTel", "Supported client runtime · local / managed config", "OTLP import / HTTP"],
-  ["cursor-audit", "Cursor audit", "Team account changes · Enterprise Admin API", "JSON import / API poll"],
-  ["copilot-audit", "Copilot audit", "Copilot audit category · audit-read permission", "JSON import / API poll"],
-  ["copilot-session", "Copilot session stream", "Request / response records · eligible enterprise preview", "JSON import"],
-  ["anthropic-compliance", "Anthropic Compliance", "Activity Feed · enabled API and scoped key", "JSON import / API poll"],
-  ["openai-audit", "OpenAI API Platform", "Organization administration · Admin API key", "JSON import / API poll"],
-  ["google-gemini", "Gemini in Workspace", "Workspace feature use · authorized Reports API", "JSON import / API poll"],
-];
+import { href, source, adapterCount, telemetryCount, telemetrySources } from "../data/project";
+import { pageTitle } from "../data/brand";
 ---
 
-<Layout title="Hooks & telemetry — AI Lens" active="telemetry"
-  description="Integration guide to seven native hook adapters and eleven observation-only telemetry sources. Review blocking, setup, privacy, and coverage limits.">
+<Layout title={pageTitle("Hooks and audit telemetry")} active="telemetry"
+  headline="Hooks and audit telemetry"
+  article
+  description={`${adapterCount} native hook adapters and ${telemetryCount} observation-only telemetry sources. Review blocking, setup, privacy, and coverage limits.`}
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Telemetry", path: "telemetry/" },
+  ]}>
   <div class="container">
+    <Breadcrumbs items={[{ name: "Home", path: "" }, { name: "Telemetry", path: "telemetry/" }]} />
     <header class="page-intro">
       <p class="eyebrow">FIELD GUIDE / 03</p>
       <h1>More sources.<br /><span>Clearer boundaries.</span></h1>
@@ -29,7 +25,7 @@ const sources = [
     <div class="docs-layout">
       <aside class="toc" aria-label="On this page">
         <span>ON THIS PAGE</span>
-        <a href="#preview">01 / Get AI Lens</a>
+        <a href="#preview">01 / Download</a>
         <a href="#native">Native hooks / Blocking</a>
         <a href="#sources">02 / Source matrix</a>
         <a href="#ingest">03 / Ingest locally</a>
@@ -43,7 +39,7 @@ const sources = [
           <h2>Get the integrations locally.</h2>
           <div class="callout">
             <strong>Native hooks and telemetry, together.</strong>
-            <p>Seven native adapters connect tool activity to local policy decisions. Eleven telemetry sources bring runtime and provider audit observations into the same workflow. Review <a href={source("docs/verification.md")}>tested coverage and setup requirements</a> before choosing your setup.</p>
+            <p>{adapterCount} native adapters connect tool activity to local policy decisions. {telemetryCount} telemetry sources bring runtime and provider audit observations into the same workflow. Review <a href={source("docs/verification.md")}>tested coverage and setup requirements</a> before choosing your setup.</p>
           </div>
           <Downloads />
           <p><a href={href("getting-started/#downloads")}>Extract your package and review platform prerequisites</a>,
@@ -54,7 +50,7 @@ const sources = [
           <div class="telemetry-kinds">
             <article><span class="integration-label">RUNTIME</span><h3>Requests and tool activity.</h3><p>OTel describes instrumented sessions, requests, timing, and usage. Its coverage follows the producer.</p></article>
             <article><span class="integration-label">PROVIDER AUDIT</span><h3>Account and service activity.</h3><p>Provider feeds describe events within an organization. Administrative logs do not capture every local tool call.</p></article>
-            <article><span class="integration-label">NATIVE HOOKS</span><h3>A separate control point.</h3><p>Seven adapters can request denial at supported synchronous pre-tool hooks. OTLP and provider audit ingestion never run block rules.</p></article>
+            <article><span class="integration-label">NATIVE HOOKS</span><h3>A separate control point.</h3><p>{adapterCount} adapters can request denial at supported synchronous pre-tool hooks. OTLP and provider audit ingestion never run block rules.</p></article>
           </div>
         </section>
         <section class="doc-section" id="native">
@@ -76,19 +72,26 @@ const sources = [
           <p><code>config --agent cursor</code> configures a native gate. <code>telemetry config --source cursor-runtime</code> configures observation. Cowork OTel, Copilot OTel, session streams and provider audit feeds follow that same boundary.</p>
         </section>
         <section class="doc-section" id="sources">
-          <p class="eyebrow">02 / ELEVEN DISTINCT SOURCES</p>
+          <p class="eyebrow">02 / {telemetryCount} DISTINCT SOURCES</p>
           <h2>Choose the evidence you need.</h2>
           <p>Official contracts checked October 29, 2026. Entitlements and admin permissions apply before a provider can export anything. Each row identifies a specific surface, not complete visibility into a product.</p>
           <div class="telemetry-table" tabindex="0" role="region" aria-label="Telemetry sources, scroll horizontally on small screens">
             <table>
               <caption>Experimental source inventory and ingest modes</caption>
               <thead><tr><th scope="col">Source / ID</th><th scope="col">Coverage / access</th><th scope="col">Ingest</th></tr></thead>
-              <tbody>{sources.map(([id, name, scope, input]) => (
-                <tr><th scope="row">{name}<code>{id}</code></th><td>{scope}</td><td>{input}</td></tr>
+              <tbody>{telemetrySources.map((item) => (
+                <tr>
+                  <th scope="row">
+                    <a href={href(`telemetry/${item.id}/`)}>{item.name}</a>
+                    <code>{item.id}</code>
+                  </th>
+                  <td>{item.scope}</td>
+                  <td>{item.ingest}</td>
+                </tr>
               ))}</tbody>
             </table>
           </div>
-          <p>Local session folders are a fourth kind of evidence. A documented storage path does not establish a stable export schema. Lens does not crawl Copilot history or assume an IDE transcript format.</p>
+          <p>Local session folders are a fourth kind of evidence. A documented storage path does not establish a stable export schema. AI Agent Guardrails does not crawl Copilot history or assume an IDE transcript format.</p>
           <div class="callout">
             <strong>Product names are not interchangeable.</strong>
             <p>Cowork has its own monitoring configuration; it does not configure Claude Code or the Code tab. OpenAI API Platform audit logs are separate from Codex OTel. Workspace Gemini activity uses <code>gemini_in_workspace_apps</code>; it is separate from Gemini CLI hooks.</p>
@@ -126,14 +129,14 @@ const sources = [
         <section class="doc-section" id="privacy">
           <p class="eyebrow">05 / METADATA FIRST</p>
           <h2>Observe without keeping raw content.</h2>
-          <p>Lens keeps an allowlist of metadata and drops raw log bodies, prompts, tool arguments/results, unknown fields, and recognized credential patterns. Output uses <code>agent-lens.telemetry.v1</code> with <code>enforcement: observe_only</code>. A provider approval or denial is that provider's observation, not a Lens block.</p>
+          <p>AI Agent Guardrails keeps an allowlist of metadata and drops raw log bodies, prompts, tool arguments/results, unknown fields, and recognized credential patterns. Output uses <code>agent-lens.telemetry.v1</code> with <code>enforcement: observe_only</code>. A provider approval or denial is that provider's observation, not a hook block.</p>
           <ul>
             <li>Keep source content capture off. Older Cowork versions may export content unless the managed device policy explicitly sets <code>otlpContentCapture</code> to <code>[]</code>.</li>
             <li>Metadata can identify people, sessions, and resources. The allowlist is not a complete anonymizer or DLP system.</li>
             <li>Filtering does not erase content already present in the source file, producer, or collector buffers.</li>
             <li>Allow for batching, delayed events, duplicates, and gaps. Preserve source time and receipt time separately.</li>
           </ul>
-          <p>Configure output access, retention, rotation, and downstream identity yourself. AI Lens is not a durable, tamper-evident audit service and does not prove complete agent visibility.</p>
+          <p>Configure output access, retention, rotation, and downstream identity yourself. AI Agent Guardrails is not a durable, tamper-evident audit service and does not prove complete agent visibility. See <a href={href("guides/audit-logging/")}>audit logging for coding agents</a>.</p>
         </section>
         <section class="doc-section" id="evidence">
           <p class="eyebrow">06 / TRACEABLE RESEARCH</p>

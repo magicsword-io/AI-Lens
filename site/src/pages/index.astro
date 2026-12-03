@@ -3,29 +3,40 @@ import Downloads from "../components/Downloads.astro";
 import Layout from "../layouts/Layout.astro";
 import Icon from "../components/Icon.astro";
 import CodeBlock from "../components/CodeBlock.astro";
-import { href, packs, ruleCount, source } from "../data/project";
+import {
+  adapterCount,
+  defaultRuleCount,
+  downloads,
+  href,
+  optionalRuleCount,
+  packs,
+  ruleCount,
+  source,
+  telemetryCount,
+  adapters,
+} from "../data/project";
+import { HOME_SUBTITLE, FORMER_NAME } from "../data/brand";
 const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","tool_name":"Write","phase":"pre","decision":"block","matched_rules":["protect-env-files"],"enforcement":"supported"}`;
 ---
 
-<Layout>
+<Layout software>
   <div class="container">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">
-          <span class="signal-dot"></span> RUNTIME HOOKS. DEFENDER CONTEXT.
+          <span class="signal-dot"></span> COOPERATIVE HOOKS. LOCAL JSONL.
         </p>
         <h1 id="hero-title">
-          Bring agent
-          <br />
-          actions <span>into focus.</span>
+          Guardrails for <span>AI coding agents</span>
         </h1>
-        <p class="hero-intro">
-          AI agents use real tools. Give defenders a clearer view.
-        </p>
+        <p class="hero-intro">{HOME_SUBTITLE}</p>
         <p class="hero-description">
-          Observe tool requests, apply readable YAML policies, and turn
-          cooperative agent hooks into local evidence you can investigate.
-          Also collect OTLP and provider audit observations.
+          Reviewable YAML rules can audit or block a tool call when the client
+          invokes a supported hook and honors the response. Local JSONL records
+          the decision. This is not an OS sandbox.
+        </p>
+        <p class="small-note">
+          Formerly called {FORMER_NAME}. The executable is still <code>agent-lens</code>.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#downloads">
@@ -37,19 +48,14 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
         </div>
         <div class="hero-agents">
           <span>NATIVE HOOK ADAPTERS</span>
-          <strong>Claude Code</strong>
-          <i></i>
-          <strong>Codex</strong>
-          <i></i>
-          <strong>Hermes</strong>
-          <i></i>
-          <strong>Gemini CLI</strong>
-          <i></i>
-          <strong>Cursor</strong>
-          <i></i>
-          <strong>Copilot CLI</strong>
-          <i></i>
-          <strong>Cowork</strong>
+          {adapters.map((adapter, index) => (
+            <>
+              {index > 0 && <i />}
+              <a href={href(`agents/${adapter.id}/`)}>
+                <strong>{adapter.name}</strong>
+              </a>
+            </>
+          ))}
         </div>
         <p class="small-note">
           Native hooks for tool decisions.{" "}
@@ -136,30 +142,44 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
     </section>
     <div class="metrics" aria-label="Project at a glance">
       <div>
-        <strong>
-          {ruleCount}
-          <span> / YAML rules</span>
-        </strong>
-        <p>5 defaults + 25 optional recipes</p>
+        <a href={href("rules/")}>
+          <strong>
+            {ruleCount}
+            <span> / YAML rules</span>
+          </strong>
+          <p>{defaultRuleCount} in the default policy + {optionalRuleCount} in optional packs</p>
+        </a>
       </div>
       <div>
-        <strong>
-          7<span> / native adapters</span>
-        </strong>
-        <p>Client and event coverage varies</p>
+        <a href={href("agents/")}>
+          <strong>
+            {adapterCount}<span> / native adapters</span>
+          </strong>
+          <p>Client and event coverage varies</p>
+        </a>
       </div>
       <div>
-        <strong>
-          3<span> / desktop platforms</span>
-        </strong>
-        <p>Windows · Linux · macOS</p>
+        <a href={href("telemetry/")}>
+          <strong>
+            {telemetryCount}<span> / telemetry sources</span>
+          </strong>
+          <p>Observation only. They do not run block rules</p>
+        </a>
+      </div>
+      <div>
+        <a href="#downloads">
+          <strong>
+            {downloads.length}<span> / desktop packages</span>
+          </strong>
+          <p>{downloads.map((item) => item.name).join(" · ")}</p>
+        </a>
       </div>
     </div>
     <section class="section downloads-section" id="downloads" aria-labelledby="downloads-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">DOWNLOAD. EXTRACT. TRY IT.</p>
-          <h2 id="downloads-title">Get AI Lens for your OS.</h2>
+          <h2 id="downloads-title">Get AI Agent Guardrails for your OS.</h2>
         </div>
         <p>Grab a portable ZIP, then run the local demo. No Rust toolchain needed.</p>
       </div>
@@ -187,7 +207,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
             "01",
             "terminal",
             "Observe the request",
-            "An installed agent hook launches AI Lens with a native JSON callback.",
+            "An installed agent hook launches agent-lens with a native JSON callback.",
           ],
           [
             "02",
@@ -292,7 +312,7 @@ const event = `{"schema_version":1,"agent":"claude","hook_event":"PreToolUse","t
       <div>
         <h3>A hook decision is one piece of the defense.</h3>
         <p>
-          AI Lens is an educational project, not an OS sandbox. Prevention
+          AI Agent Guardrails is an educational project, not an OS sandbox. Prevention
           depends on a supported callback and a client that honors it. Keep
           agent approvals and OS controls in place; verify outcomes through your
           actual client.

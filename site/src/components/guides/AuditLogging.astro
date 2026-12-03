@@ -1,0 +1,41 @@
+---
+import { href, source } from "../../data/project";
+import { loadCatalog } from "../../data/catalog";
+
+const { telemetrySources } = loadCatalog();
+---
+
+<div class="entry-body">
+  <p>
+    AI Agent Guardrails writes local JSONL: one JSON object per line. You point your own log shipper at that file.
+    The project does not provide a network sender, a delivery acknowledgment, a rotation service, or a retention policy.
+    It is not a tamper-evident audit service, and it does not prove that every agent action was observed.
+  </p>
+  <h2>Hook decisions</h2>
+  <p>
+    A native hook event records selected metadata: agent, event, phase, decision, matched rule IDs, and whether enforcement was supported.
+    <code>decision</code> is <code>allow</code>, <code>block</code>, or <code>would_block</code>.
+    Raw prompts and tool input or output stay out of the normal log. <code>start --capture-content</code> is a separate opt-in, and its redaction can miss secrets.
+    Treat the file as sensitive. Choose the path, permissions, and retention yourself. Stop collection before you move or rotate the file.
+  </p>
+  <h2>Observation-only telemetry</h2>
+  <p>
+    Runtime OTel, provider audit feeds, and the Copilot session import use a different record, <code>schema: agent-lens.telemetry.v1</code>, with <code>enforcement: observe_only</code>.
+    Those records do not run block rules. A provider's approval or denial describes that provider's observation, not a hook decision from this project.
+    The source id labels the normalizer. It does not authenticate the sender.
+  </p>
+  <p>The current source list has {telemetrySources.length} entries, read from the CLI registry:</p>
+  <ul>
+    {telemetrySources.map((item) => (
+      <li>
+        <a href={href(`telemetry/${item.id}/`)}><code>{item.id}</code></a>
+        {" — "}
+        {item.name}. Modes: {item.modes.join(", ")}.
+      </li>
+    ))}
+  </ul>
+  <p>
+    Field mapping for a SIEM is in the <a href={source("docs/siem.md")}>SIEM guide</a>.
+    Source requirements and limits are in the <a href={source("docs/telemetry-sources.md")}>telemetry guide</a>.
+  </p>
+</div>

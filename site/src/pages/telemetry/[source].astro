@@ -1,0 +1,78 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { href, source } from "../../data/project";
+import { pageTitle } from "../../data/brand";
+import { loadCatalog, type TelemetrySource } from "../../data/catalog";
+
+export function getStaticPaths() {
+  return loadCatalog().telemetrySources.map((item) => ({
+    params: { source: item.id },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: TelemetrySource;
+}
+const { item } = Astro.props;
+const description = `${item.name} (${item.id}) is observation-only telemetry (${item.modes.join(", ")}). ${item.scope}`.slice(0, 160);
+---
+
+<Layout
+  title={pageTitle(`${item.name} telemetry`)}
+  description={description}
+  headline={`${item.name} telemetry`}
+  active="telemetry"
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Telemetry", path: "telemetry/" },
+    { name: item.name, path: `telemetry/${item.id}/` },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs
+      items={[
+        { name: "Home", path: "" },
+        { name: "Telemetry", path: "telemetry/" },
+        { name: item.name, path: `telemetry/${item.id}/` },
+      ]}
+    />
+    <header class="page-intro">
+      <p class="eyebrow">OBSERVE ONLY / {item.id}</p>
+      <h1>{item.name}</h1>
+      <p>{item.scope}</p>
+    </header>
+    <div class="entry-body">
+      <dl class="meta-list">
+        <div>
+          <dt>Source ID</dt>
+          <dd><code>{item.id}</code></dd>
+        </div>
+        <div>
+          <dt>Enforcement</dt>
+          <dd><code>{item.enforcement}</code></dd>
+        </div>
+        <div>
+          <dt>Modes</dt>
+          <dd>{item.modes.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Input</dt>
+          <dd>{item.ingest}</dd>
+        </div>
+      </dl>
+      <h2>What this source does not do</h2>
+      <p>
+        Records use <code>agent-lens.telemetry.v1</code>. They do not run block rules, and a provider approval or denial is that provider's observation, not a hook decision.
+        The source label does not authenticate the sender. Account delivery was not verified for these experimental integrations.
+      </p>
+      <p>
+        See the <a href={href("telemetry/#sources")}>source matrix</a>,
+        the <a href={source("docs/telemetry-sources.md")}>telemetry guide</a>,
+        and <a href={href("guides/audit-logging/")}>audit logging for coding agents</a>.
+      </p>
+    </div>
+  </div>
+</Layout>

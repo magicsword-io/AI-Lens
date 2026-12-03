@@ -1,14 +1,14 @@
 # Agent hook adapters
 
-AI Lens v0.3.1 and the current source have seven native adapter IDs:
+AI Agent Guardrails v0.3.1 and the current source have seven native adapter IDs:
 `claude`, `codex`, `hermes`, `gemini`, `cursor`, `copilot`, and `cowork`.
-AI Lens prints configuration for review with `config --agent ID`.
+AI Agent Guardrails prints configuration for review with `config --agent ID`.
 Merge the resulting `hooks` entries into your existing configuration yourself.
 The command does not edit agent files, enable hooks, approve trust, or start an
 agent. Preserve existing entries when merging. Restart/reload the agent as its
 own documentation requires.
 
-Each configured event invokes the absolute AI Lens executable and state path
+Each configured event invokes the absolute AI Agent Guardrails executable and state path
 with `hook --agent AGENT --event EVENT`. The explicit event lets the host emit a
 native denial for a known pre-tool event even if stdin is malformed. If the
 payload supplies `hook_event_name`, it must match `--event` exactly, except the
@@ -40,7 +40,7 @@ applies to Cursor and Cowork.
 ## Claude Code
 
 Merge the snippet into the `hooks` object in `.claude/settings.json` or your
-user settings. AI Lens uses synchronous command hooks and subscribes to all
+user settings. AI Agent Guardrails uses synchronous command hooks and subscribes to all
 tool names by omitting a matcher. Existing agent permission and trust settings
 still apply. The generated command uses your selected host shell; on Windows
 use `config --agent claude --shell powershell`. The adapter explicitly emits
@@ -61,7 +61,7 @@ Preventive events:
 | `PermissionRequest` | `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Blocked by Agent Lens policy"}}}` |
 
 `PermissionRequest` runs only when the agent requests approval; it is not a
-replacement for `PreToolUse`. AI Lens does not auto-approve either event.
+replacement for `PreToolUse`. AI Agent Guardrails does not auto-approve either event.
 
 The explicit registry has 27 events:
 
@@ -74,7 +74,7 @@ The explicit registry has 27 events:
 `WorktreeCreate` and `WorktreeRemove` are deliberately excluded: these replace
 native worktree operations. `PreModelSwitch`, `PostModelSwitch`,
 `UserPromptExpansion`, and `MessageDisplay` are outside this release. An event
-being supported upstream does not imply AI Lens subscribes to it.
+being supported upstream does not imply AI Agent Guardrails subscribes to it.
 
 Source: [official Claude hook reference](https://code.claude.com/docs/en/hooks),
 including [exec and shell form](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form),
@@ -122,7 +122,7 @@ can have different managed MCP hook requirements.
 ## Hermes Agent
 
 Current Hermes supports native shell hooks in profile `config.yaml`, plus
-Python plugin callbacks. AI Lens uses native shell hooks, so no Python bridge
+Python plugin callbacks. AI Agent Guardrails uses native shell hooks, so no Python bridge
 or custom plugin is necessary. JSON objects are valid YAML: merge the generated
 `hooks` mapping into the profile's existing configuration. Example:
 
@@ -154,18 +154,18 @@ The adapter rejects the PowerShell call operator to make a bad configuration
 observable.
 
 Hermes requires consent for each `(event, command)` pair. Unapproved hooks can
-be skipped, and safe mode can disable hook callbacks. AI Lens does not grant
+be skipped, and safe mode can disable hook callbacks. AI Agent Guardrails does not grant
 consent, install plugins, alter `hooks_auto_accept`, or change safe mode.
 
 The shell stdin envelope contains `hook_event_name`, `tool_name`, `tool_input`,
 `session_id`, `cwd`, `profile`, and `extra`. Native `args` becomes `tool_input`;
 event-specific kwargs such as `result`, `user_message`, `task_id`, and
 `tool_call_id` appear in `extra`. `tool_input` is null for non-tool events.
-AI Lens also accepts documented Python callback `args` when replaying a
+AI Agent Guardrails also accepts documented Python callback `args` when replaying a
 payload with an explicit event. It never substitutes `task_id` for `session_id`.
 
 Only `pre_tool_call` is preventive. It runs synchronously before tool dispatch.
-AI Lens returns `{"action":"block","message":"Blocked by Agent Lens policy"}`
+AI Agent Guardrails returns `{"action":"block","message":"Blocked by Agent Lens policy"}`
 to veto execution and `{}` to leave native processing in control. Upstream's
 `_get_pre_tool_call_directive_details` recognizes a block only with a nonempty
 message. The native shell parser translates this JSON into the plugin callback's
@@ -231,7 +231,7 @@ The inspected Gemini runtime shell helper selects PowerShell on Windows and
 `bash -c` on Unix in npm `@google/gemini-cli` 0.66.0 source
 (`970413207732f5d4d8c50540c7fc359c44fdaaf2`). The helper prefers `pwsh.exe` on Windows and
 falls back to `powershell.exe`. This describes runtime components, not a verified
-whole-client integration. AI Lens renders the matching command dialect
+whole-client integration. AI Agent Guardrails renders the matching command dialect
 independently of `--shell`; do not replace the Windows PowerShell call operator
 with Hermes argv quoting. Unix commands use POSIX-compatible quoting.
 
@@ -245,13 +245,13 @@ this upstream substitution.
 Open Gemini CLI in the intended workspace and review the definitions through
 `/hooks panel`. Follow its normal project-hook review and any workspace trust
 prompts; changed project hooks may require review again. Native hook enablement,
-permissions, and trust still apply. AI Lens does not install Gemini, edit its
+permissions, and trust still apply. AI Agent Guardrails does not install Gemini, edit its
 settings, grant trust, or bypass consent. A printed configuration and Lens
 `status` output do not establish that the client invokes the hooks.
 
 The explicit registry has nine events:
 
-| Phase | Events | AI Lens enforcement |
+| Phase | Events | AI Agent Guardrails enforcement |
 | --- | --- | --- |
 | pre | `BeforeTool` | Native tool denial |
 | pre | `BeforeAgent`, `BeforeToolSelection`, `PreCompress` | Observe only |
@@ -262,7 +262,7 @@ The explicit registry has nine events:
 hook to finish, so its callback can be lost. The configured nine-event inventory
 is not a guarantee that every event will be observed in a live session.
 
-Only `BeforeTool` is enforceable in AI Lens. A matching block rule returns:
+Only `BeforeTool` is enforceable in AI Agent Guardrails. A matching block rule returns:
 
 ```json
 {"decision":"deny","reason":"Blocked by Agent Lens policy"}
@@ -275,7 +275,7 @@ This does not guarantee denial if the client skips a hook, cannot launch it,
 or times it out.
 
 Other registered events return `{}` even for block matches, which are recorded
-as `would_block`. AI Lens does not hide completed tool results, rewrite tool
+as `would_block`. AI Agent Guardrails does not hide completed tool results, rewrite tool
 inputs, reject responses, force another turn, or filter tool selection. Upstream
 flow-control capabilities on other events do not expand this adapter's contract.
 `BeforeModel` and `AfterModel` are deliberately excluded to avoid model-request
@@ -343,7 +343,7 @@ or first-prompt coverage. User home hooks do not automatically propagate to clou
 
 The explicit registry has **11 events**:
 
-| Phase | Events | AI Lens enforcement |
+| Phase | Events | AI Agent Guardrails enforcement |
 | --- | --- | --- |
 | pre | `preToolUse` | Native tool denial |
 | pre | `preCompact` | Observe only |
@@ -405,14 +405,14 @@ Review and merge into `.github/hooks/*.json` in the repository or
 `COPILOT_HOME` can change the user root). Supported inline settings are another
 upstream option; `config.json` is no longer a hooks source. Preserve existing
 hooks. Complete normal workspace admission/trust, then **restart Copilot CLI**
-after configuration changes. AI Lens neither grants trust nor disables
+after configuration changes. AI Agent Guardrails neither grants trust nor disables
 client permissions. In sandboxed sessions, repository/user hook commands run
 inside the sandbox: the executable, engine library and output directory must be
 reachable under existing grants. Admin policy hooks have a separate host context.
 
 The explicit camelCase registry has **12 events**:
 
-| Phase | Events | AI Lens enforcement |
+| Phase | Events | AI Agent Guardrails enforcement |
 | --- | --- | --- |
 | pre | `preToolUse` | Native tool denial |
 | pre | `userPromptSubmitted`, `preCompact` | Observe only |
@@ -484,7 +484,7 @@ Desktop host. It establishes no minimum Desktop version.
 
 The explicit registry has **five events**:
 
-| Phase | Events | AI Lens enforcement |
+| Phase | Events | AI Agent Guardrails enforcement |
 | --- | --- | --- |
 | pre | `PreToolUse` | Native tool denial |
 | post | `PostToolUse`, `PostToolUseFailure` | Observe only |
@@ -568,4 +568,4 @@ acceptance needs an allowed harmless operation and a denied harmless operation
 whose side effect is independently checked, plus an observed post/lifecycle
 event on the exact client version and platform. The separate [verification record](verification.md) distinguishes observed live-client
 results from these synthetic adapter checks.
-AI Lens is not a filesystem sandbox or an immutable security boundary.
+AI Agent Guardrails is not a filesystem sandbox or an immutable security boundary.

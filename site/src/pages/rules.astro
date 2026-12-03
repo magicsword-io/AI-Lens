@@ -1,8 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Icon from "../components/Icon.astro";
 import CodeBlock from "../components/CodeBlock.astro";
-import { packs, ruleCount, source, href } from "../data/project";
+import { packs, ruleCount, defaultRuleCount, optionalRuleCount, source, href } from "../data/project";
+import { pageTitle } from "../data/brand";
 const example = `version: 1
 rules:
   - id: protect-env-files
@@ -52,11 +54,18 @@ const fields = [
 ---
 
 <Layout
-  title="YAML rule reference — AI Lens"
+  title={pageTitle("YAML rules for AI coding agents")}
+  headline="YAML rules for AI coding agents"
   active="rules"
-  description="The AI Lens v1 YAML policy schema: AND selectors, block/audit semantics, 30 practical rules, safe extension, and the limits of textual hook policy."
+  article
+  description={`The v1 YAML policy schema: AND selectors, block or audit, ${ruleCount} shipped rules, and the limits of textual hook policy.`}
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Rules", path: "rules/" },
+  ]}
 >
   <div class="container">
+    <Breadcrumbs items={[{ name: "Home", path: "" }, { name: "Rules", path: "rules/" }]} />
     <header class="page-intro">
       <p class="eyebrow">FIELD GUIDE / 02</p>
       <h1>
@@ -160,7 +169,7 @@ const fields = [
               <span class="decision block">block</span>
               <h3>Supported pre-tool event</h3>
               <p>
-                A block rule matches an enforceable callback. AI Lens returns
+                A block rule matches an enforceable callback. AI Agent Guardrails returns
                 the vendor's denial response.
               </p>
             </article>
@@ -194,11 +203,11 @@ const fields = [
           </p>
         </section>
         <section class="doc-section" id="packs">
-          <p class="eyebrow">CATALOG / {ruleCount} RULES · 6 POLICY FILES</p>
+          <p class="eyebrow">CATALOG / {ruleCount} RULES · {packs.length} POLICY FILES</p>
           <h2>Choose the questions you want to ask.</h2>
           <p>
-            Five rules live in the default policy. The other 25 are optional
-            recipes. Selecting a pack does not automatically load the default or
+            {defaultRuleCount} rules live in the default policy. The other {optionalRuleCount} are optional
+            packs. Selecting a pack does not automatically load the default or
             other packs.
           </p>
           <div class="reference-packs">
@@ -219,7 +228,7 @@ const fields = [
                 <ul class="rule-id-list">
                   {pack.ids.map((id) => (
                     <li>
-                      <code>{id}</code>
+                      <a href={href(`rules/${id}/`)}><code>{id}</code></a>
                     </li>
                   ))}
                 </ul>

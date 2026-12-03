@@ -1,0 +1,80 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { href, source } from "../../data/project";
+import { pageTitle } from "../../data/brand";
+import { loadCatalog, type Rule } from "../../data/catalog";
+
+export function getStaticPaths() {
+  return loadCatalog().rules.map((rule) => ({
+    params: { id: rule.id },
+    props: { rule },
+  }));
+}
+
+interface Props {
+  rule: Rule;
+}
+const { rule } = Astro.props;
+const summary = rule.description || "No description field is set in the shipped YAML.";
+const description = `${rule.action === "block" ? "Block" : "Audit"} rule ${rule.id} from the ${rule.packTitle} policy. ${summary}`.slice(0, 160);
+const rows = [
+  ["Action", rule.action],
+  ["Pack", rule.packTitle],
+  ["Agents", rule.agents ? rule.agents.join(", ") : "Any adapter. The other selectors still have to match."],
+  ["Events", rule.events ? rule.events.join(", ") : "Any registered event."],
+  ["Tool pattern", rule.tool_pattern],
+  ["Path pattern", rule.path_pattern],
+  ["Content pattern", rule.content_pattern],
+].filter((row): row is [string, string] => typeof row[1] === "string" && row[1] !== "");
+---
+
+<Layout
+  title={pageTitle(`${rule.id} ${rule.action} rule`)}
+  description={description}
+  headline={rule.id}
+  active="rules"
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Rules", path: "rules/" },
+    { name: rule.id, path: `rules/${rule.id}/` },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs
+      items={[
+        { name: "Home", path: "" },
+        { name: "Rules", path: "rules/" },
+        { name: rule.id, path: `rules/${rule.id}/` },
+      ]}
+    />
+    <header class="page-intro">
+      <p class="eyebrow">{rule.action} / {rule.pack}</p>
+      <h1><code>{rule.id}</code></h1>
+      <p>{summary}</p>
+    </header>
+    <div class="entry-body">
+      <dl class="meta-list">
+        {rows.map(([label, value]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{label.endsWith("pattern") ? <code>{value}</code> : value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h2>How this rule is used</h2>
+      <p>
+        This entry is one rule in <a href={href(`rules/#${rule.pack}`)}>{rule.packTitle}</a>.
+        Selectors on the same rule combine with AND. <code>block</code> asks a supported
+        pre-tool hook to deny the call. <code>audit</code> records the match and allows it.
+        A match on an event that cannot prevent the call is recorded as <code>would_block</code>.
+        The client has to invoke the hook and honor the response. This is not an OS sandbox.
+      </p>
+      <p>
+        <a href={source(rule.sourcePath)}>Read {rule.sourcePath}</a>
+        {" "}in the repository. The <a href={href("rules/")}>rule reference</a> documents the schema and the limits of textual matching.
+      </p>
+    </div>
+  </div>
+</Layout>

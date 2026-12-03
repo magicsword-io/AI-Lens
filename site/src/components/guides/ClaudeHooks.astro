@@ -1,0 +1,40 @@
+---
+import { href, source } from "../../data/project";
+import { loadCatalog } from "../../data/catalog";
+
+const claude = loadCatalog().adapters.find((adapter) => adapter.id === "claude");
+if (!claude) throw new Error("claude adapter is missing from the registry");
+const preventive = claude.enforceable.join(" and ");
+---
+
+<div class="entry-body">
+  <p>
+    AI Agent Guardrails talks to Claude Code through synchronous command hooks.
+    <code>agent-lens config --agent claude</code> prints a snippet for you to merge into the <code>hooks</code> object in <code>.claude/settings.json</code> or your user settings.
+    The command does not edit those files, enable hooks, or approve trust.
+  </p>
+  <h2>Which events can deny a tool call</h2>
+  <p>
+    The current registry has {claude.events.length} events.
+    The preventive ones are {preventive}. The <a href={href("agents/claude/")}>Claude Code adapter page</a> lists every registered name and phase.
+    <code>PermissionRequest</code> runs when the agent asks for approval. It is not a replacement for <code>PreToolUse</code>, and this project does not auto-approve either event.
+  </p>
+  <p>
+    A matching block on <code>PreToolUse</code> returns a Claude denial whose reason text is still <code>Blocked by Agent Lens policy</code>.
+    That string is part of the executable response and was not renamed. On events that cannot prevent the call, the same rule is recorded as <code>would_block</code>. Nothing here undoes a tool call that already ran.
+  </p>
+  <h2>What has to be true for a denial to matter</h2>
+  <ul>
+    <li>Claude Code must load the hook and invoke it before the tool runs.</li>
+    <li>It must honor the denial. Existing permission and trust settings still apply.</li>
+    <li>The hook command has to work in the shell Claude will use. On Windows, <code>config --agent claude --shell powershell</code> selects that dialect.</li>
+  </ul>
+  <p>
+    <code>WorktreeCreate</code> and <code>WorktreeRemove</code> are deliberately not registered, because those hooks replace native worktree operations.
+    An event that Claude supports upstream is not automatically subscribed here.
+  </p>
+  <p>
+    This is not an OS sandbox, a filesystem identity check, or a guarantee about every Claude Code version.
+    The <a href={source("docs/agents.md")}>adapter guide</a> is the longer source for the response shapes and the event table.
+  </p>
+</div>

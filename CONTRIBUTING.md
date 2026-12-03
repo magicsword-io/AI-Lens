@@ -1,6 +1,6 @@
 # Contributing
 
-AI Lens is a small educational project. Good contributions make hook behavior
+AI Agent Guardrails is a small educational project. Good contributions make hook behavior
 easier to understand and verify. For a substantial protocol or policy change,
 open an issue describing the concrete event, expected decision, and supported
 agent version before investing in a large patch.

@@ -22,7 +22,7 @@ supported.
 
 ## Choose and combine
 
-AI Lens loads **one rules file** for a state directory. Selecting an optional
+AI Agent Guardrails loads **one rules file** for a state directory. Selecting an optional
 pack replaces the previously selected file; it does not append to the default.
 There is no `include`, pack loader, priority, exclusion, or allow-override feature.
 
@@ -206,5 +206,5 @@ The exact paths, tool selectors, and command regexes here are project examples,
 not policies published or endorsed by OWASP. The official
 [Anthropic Sandbox Runtime documentation](https://github.com/anthropic-experimental/sandbox-runtime/blob/main/README.md)
 describes separate filesystem/process-tree and network controls; those OS-level
-mechanisms are outside AI Lens YAML's capabilities. Sources were reviewed
+mechanisms are outside AI Agent Guardrails YAML's capabilities. Sources were reviewed
 on October 28, 2026. No third-party detector implementation or rule set was copied.

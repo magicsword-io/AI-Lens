@@ -28,7 +28,7 @@ python3 scripts/live_smoke.py --agent hermes --model gpt-5.4-mini \
 Use `--client /absolute/path/to/hermes` or `--client /absolute/path/to/codex` for a
 client outside PATH. Use `--binary /absolute/path/to/extracted/agent-lens` to test
 a downloaded package. These paths are test-runner arguments; production hook
-configuration only needs the AI Lens executable's absolute path.
+configuration only needs the AI Agent Guardrails executable's absolute path.
 
 The runner creates disposable state, work directories, and a Hermes profile next
 to its report. It leaves the assertion report and metadata-only `.events.jsonl`
@@ -72,7 +72,7 @@ onboarding was tested. See [official Codex hooks](https://learn.chatgpt.com/docs
 Hermes uses native `--accept-hooks` for the reviewed, temporary profile. With
 `--hermes-check-persisted-consent`, a second real session uses that same profile
 without the acceptance flag. This checks that Hermes persisted its own consent;
-AI Lens does not manufacture allowlist entries. The temporary profile and its
+AI Agent Guardrails does not manufacture allowlist entries. The temporary profile and its
 consent are deleted after the test.
 
 ## Linux cloud capability issue
