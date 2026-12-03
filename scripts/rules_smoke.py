@@ -8,8 +8,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = Path(os.environ.get('AGENT_LENS_BIN', ROOT / 'target/release' /
-                          ('agent-lens.exe' if os.name == 'nt' else 'agent-lens'))).resolve()
+BIN = Path(os.environ.get('AIGUARD_BIN', ROOT / 'target/release' /
+                          ('aiguard.exe' if os.name == 'nt' else 'aiguard'))).resolve()
 EVENTS = {'claude': ('PreToolUse', 'PostToolUse'),
           'codex': ('PreToolUse', 'PostToolUse'),
           'hermes': ('pre_tool_call', 'post_tool_call'),
@@ -79,7 +79,7 @@ def main():
     assert cases['version'] == 1
     packs = sorted((ROOT / 'examples' / 'rules').glob('*.yaml'))
     results = []
-    with tempfile.TemporaryDirectory(prefix='agent lens rules ') as temporary:
+    with tempfile.TemporaryDirectory(prefix='ai guard rules ') as temporary:
         base = Path(temporary)
         inventory = {(pack.name, rule_id) for pack in packs for rule_id in
                      host(base / 'inventory', 'rules-check', '--rules', pack)['rule_ids']}

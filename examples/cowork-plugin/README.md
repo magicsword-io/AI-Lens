@@ -7,7 +7,7 @@ hook execution host.
 
 ## Download and install
 
-Download [ai-lens-cowork-0.3.1.zip](https://github.com/magicsword-io/AI-Lens/releases/download/v0.3.1/ai-lens-cowork-0.3.1.zip)
+Download [aiguard-cowork-0.4.0.zip](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-cowork-0.4.0.zip)
 and compare its hash with `SHA256SUMS` from the same release. Upload this ZIP
 through **Customize → Plugins → Add → Upload plugin ZIP**, enable it, and start
 a new Cowork task. No local Rust build is needed. Use this plugin regardless of
@@ -15,15 +15,15 @@ the OS running Claude Desktop: the hooks execute in Cowork's Linux x64 cloud.
 
 ## Build your own upload ZIP
 
-Download `agent-lens-0.3.1-linux-x86_64.zip` and `SHA256SUMS` from the
-[release](https://github.com/magicsword-io/AI-Lens/releases/tag/v0.3.1).
+Download `aiguard-0.4.0-linux-x86_64.zip` and `SHA256SUMS` from the
+[release](https://github.com/magicsword-io/ai-agent-guardrails/releases/tag/v0.4.0).
 From this repository, copy that archive's hash from `SHA256SUMS`:
 
 ```sh
 python3 scripts/package_cowork_plugin.py \
-  --release-zip /path/to/agent-lens-0.3.1-linux-x86_64.zip \
+  --release-zip /path/to/aiguard-0.4.0-linux-x86_64.zip \
   --sha256 HASH_FROM_SHA256SUMS \
-  --output /path/to/ai-lens-cowork.zip
+  --output /path/to/aiguard-cowork.zip
 ```
 
 The helper reads local files only, refuses an existing output, and checks the
@@ -36,7 +36,7 @@ The plugin ZIP has no enclosing folder or top-level `bin/` (ordinary account
 uploads reject `bin/`). It contains:
 
 - `.claude-plugin/plugin.json` and `hooks/hooks.json`;
-- `scripts/lens-hook.sh`, default `scripts/rules.yaml`, and `scripts/provenance.json`;
+- `scripts/aiguard-hook.sh`, default `scripts/rules.yaml`, and `scripts/provenance.json`;
 - the unmodified executable and adjacent engine under `scripts/runtime/linux-x86_64/`;
 - the release's `LICENSE` and `NOTICE`.
 
@@ -71,7 +71,7 @@ adds no protocol stdout. A bounded directory lock serializes initialization.
 State lives inside the task runtime, not on the Desktop host:
 
 ```text
-/tmp/ai-lens-cowork-<uid>-<sha256-of-active-plugin-path-and-release-hash>/
+/tmp/aiguard-cowork-<uid>-<sha256-of-active-plugin-path-and-release-hash>/
   state/config.json
   events.jsonl
   initialized
@@ -87,10 +87,10 @@ To inspect or stop collection, find this plugin's runtime directory and use its
 bundled executable with that exact state path:
 
 ```sh
-PLUGIN=/absolute/path/to/the/active/ai-lens-cowork/plugin
-RUNTIME=/tmp/ai-lens-cowork-UID-HASH
-"$PLUGIN/scripts/runtime/linux-x86_64/agent-lens" --state "$RUNTIME/state" status
-"$PLUGIN/scripts/runtime/linux-x86_64/agent-lens" --state "$RUNTIME/state" stop
+PLUGIN=/absolute/path/to/the/active/aiguard-cowork/plugin
+RUNTIME=/tmp/aiguard-cowork-UID-HASH
+"$PLUGIN/scripts/runtime/linux-x86_64/aiguard" --state "$RUNTIME/state" status
+"$PLUGIN/scripts/runtime/linux-x86_64/aiguard" --state "$RUNTIME/state" stop
 ```
 
 A stopped config stays stopped: later callbacks do not enable it again. An

@@ -59,13 +59,13 @@
       "hit": {
         "tool_name": "Read",
         "tool_input": {
-          "text": "AGENT_LENS_BLOCK_DEMO"
+          "text": "AIGUARD_BLOCK_DEMO"
         }
       },
       "miss": {
         "tool_name": "Read",
         "tool_input": {
-          "text": "AGENT_LENS_DEMO"
+          "text": "AIGUARD_DEMO"
         }
       },
       "pre_decision": "block"
@@ -399,7 +399,7 @@
       "hit": {
         "tool_name": "Write",
         "tool_input": {
-          "file_path": "/work/.agent-lens/config.json"
+          "file_path": "/work/.aiguard/config.json"
         }
       },
       "miss": {
@@ -416,13 +416,13 @@
       "hit": {
         "tool_name": "Write",
         "tool_input": {
-          "file_path": "C:\\tools\\agent_lens_engine.dll"
+          "file_path": "C:\\tools\\aiguard_engine.dll"
         }
       },
       "miss": {
         "tool_name": "Write",
         "tool_input": {
-          "file_path": "/work/src/agent_lens_engine.rs"
+          "file_path": "/work/src/aiguard_engine.rs"
         }
       },
       "pre_decision": "block"

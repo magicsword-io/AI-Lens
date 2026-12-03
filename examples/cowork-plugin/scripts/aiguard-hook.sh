@@ -2,7 +2,7 @@
 # Cloud Linux runtime only. The package helper binds @SOURCE_SHA256@ to its input.
 set -eu
 umask 077
-fail() { printf 'AI Lens Cowork: %s\n' "$1" >&2; exit 2; }
+fail() { printf 'AI Agent Guardrails Cowork: %s\n' "$1" >&2; exit 2; }
 [ "$#" -eq 1 ] || fail 'expected one hook event'
 event=$1
 case "$event" in
@@ -14,7 +14,7 @@ plugin=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 uid=$(id -u)
 key=$(printf '%s\n%s\n' "$plugin" '@SOURCE_SHA256@' | sha256sum)
 key=${key%% *}
-runtime="/tmp/ai-lens-cowork-$uid-$key"
+runtime="/tmp/aiguard-cowork-$uid-$key"
 # /tmp is the runtime-local namespace, not a host-supplied or environment path.
 [ ! -L /tmp ] && [ -d /tmp ] || fail '/tmp must be a real directory'
 [ "$(stat -c %u /tmp)" = 0 ] || fail '/tmp must be owned by root'
@@ -23,12 +23,12 @@ if mkdir -m 700 "$runtime" 2>/dev/null; then :; fi
 [ ! -L "$runtime" ] && [ -d "$runtime" ] || fail 'unsafe runtime directory'
 [ "$(stat -c %u "$runtime")" = "$uid" ] && [ "$(stat -c %a "$runtime")" = 700 ] || fail 'runtime directory must be owned by this user with mode 0700'
 state="$runtime/state"
-lens="$plugin/scripts/runtime/linux-x86_64/agent-lens"
-engine="$plugin/scripts/runtime/linux-x86_64/libagent_lens_engine.so"
-for file in "$lens" "$engine" "$plugin/scripts/rules.yaml"; do
+aiguard="$plugin/scripts/runtime/linux-x86_64/aiguard"
+engine="$plugin/scripts/runtime/linux-x86_64/libaiguard_engine.so"
+for file in "$aiguard" "$engine" "$plugin/scripts/rules.yaml"; do
   [ ! -L "$file" ] && [ -f "$file" ] || fail 'missing or symlinked plugin runtime file'
 done
-[ -x "$lens" ] || chmod u+x "$lens"
+[ -x "$aiguard" ] || chmod u+x "$aiguard"
 # Refuse an existing output/initialization marker that redirects outside this scope.
 for file in "$runtime/events.jsonl" "$runtime/initialized"; do
   if [ -e "$file" ] || [ -L "$file" ]; then
@@ -56,10 +56,10 @@ if [ -e "$state/config.json" ] || [ -L "$state/config.json" ]; then
   [ "$(stat -c %u "$state/config.json")" = "$uid" ] && [ "$(stat -c %a "$state/config.json")" = 600 ] || fail 'state config must be owned by this user with mode 0600'
 else
   [ ! -e "$runtime/initialized" ] || fail 'initialized state config is missing; refusing to restart collection'
-  "$lens" --state "$state" start --output "$runtime/events.jsonl" --rules "$plugin/scripts/rules.yaml" </dev/null >/dev/null
+  "$aiguard" --state "$state" start --output "$runtime/events.jsonl" --rules "$plugin/scripts/rules.yaml" </dev/null >/dev/null
   : > "$runtime/initialized"
 fi
 # A previously disabled config is deliberately left disabled. Only explicit start enables it.
 rmdir "$lock"
 trap - 0 1 2 15
-exec "$lens" --state "$state" hook --agent cowork --event "$event"
+exec "$aiguard" --state "$state" hook --agent cowork --event "$event"

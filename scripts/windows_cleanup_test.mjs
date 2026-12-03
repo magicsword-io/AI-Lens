@@ -13,7 +13,7 @@ function clock() {
 
 for (const code of ['EPERM', 'EBUSY']) {
   test(`${code} recovery unlinks only the exact file`, async () => {
-    const base = mkdtempSync(path.join(tmpdir(), 'lens cleanup '));
+    const base = mkdtempSync(path.join(tmpdir(), 'ai guard cleanup '));
     const file = path.join(base, 'engine.dll');
     const sibling = path.join(base, 'preserved.txt');
     writeFileSync(file, 'synthetic');

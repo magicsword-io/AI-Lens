@@ -109,7 +109,6 @@ test("build output has sitemap, robots, canonical, JSON-LD, and llms.txt", () =>
   assert.match(home, /Guardrails for <span>AI coding agents<\/span>/);
   assert.ok(home.includes(HOME_SUBTITLE));
   assert.ok(home.includes(HOME_DESCRIPTION));
-  assert.match(home, /Formerly called AI Lens/);
   assert.doesNotMatch(home, /googletagmanager\.com/);
   const homeTypes = types(home);
   assert.ok(homeTypes.includes("WebSite"));
@@ -118,13 +117,13 @@ test("build output has sitemap, robots, canonical, JSON-LD, and llms.txt", () =>
   const software = jsonLd(home)[0]["@graph"].find((node) => node["@type"] === "SoftwareApplication");
   assert.equal(software.applicationCategory, "SecurityApplication");
   assert.equal(software.license.endsWith("/LICENSE"), true);
-  assert.equal(software.codeRepository, "https://github.com/magicsword-io/AI-Lens");
+  assert.equal(software.codeRepository, "https://github.com/magicsword-io/ai-agent-guardrails");
   assert.equal(software.url, canonical);
   assert.equal(software.aggregateRating, undefined);
   const organization = jsonLd(home)[0]["@graph"].find((node) => node["@type"] === "Organization");
   assert.deepEqual(organization.sameAs, [
     "https://github.com/magicsword-io",
-    "https://github.com/magicsword-io/AI-Lens",
+    "https://github.com/magicsword-io/ai-agent-guardrails",
   ]);
 
   const rule = read("rules/protect-env-files/index.html");

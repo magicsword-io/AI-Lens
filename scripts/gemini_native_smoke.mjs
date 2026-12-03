@@ -7,7 +7,7 @@
  *     --save-exact @google/gemini-cli-core@0.66.0
  *   cargo build --locked --workspace
  *   node scripts/gemini_native_smoke.mjs
- * Override with --binary PATH (or AGENT_LENS_BIN) and --core PACKAGE_DIRECTORY.
+ * Override with --binary PATH (or AIGUARD_BIN) and --core PACKAGE_DIRECTORY.
  * --disable-policy is an oracle mutation: it must exit nonzero on lost denial.
  *
  * The vendor HookSystem (registry, planner, runner, aggregator, event handler),
@@ -35,8 +35,8 @@ const SOURCE = '970413207732f5d4d8c50540c7fc359c44fdaaf2';
 const EVENTS = ['BeforeTool', 'AfterTool', 'BeforeAgent', 'AfterAgent',
   'BeforeToolSelection', 'SessionStart', 'SessionEnd', 'Notification', 'PreCompress'];
 const { values } = parseArgs({ options: {
-  binary: { type: 'string', default: process.env.AGENT_LENS_BIN || path.join(ROOT, 'target', 'debug',
-    process.platform === 'win32' ? 'agent-lens.exe' : 'agent-lens') },
+  binary: { type: 'string', default: process.env.AIGUARD_BIN || path.join(ROOT, 'target', 'debug',
+    process.platform === 'win32' ? 'aiguard.exe' : 'aiguard') },
   core: { type: 'string', default: path.join(ROOT, '.context', 'gemini-native',
     'node_modules', '@google', 'gemini-cli-core') },
   'isolated-child': { type: 'boolean', default: false },
@@ -61,8 +61,8 @@ if (!values['isolated-child']) {
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const core = path.resolve(values.core);
 const sourceBinary = path.resolve(values.binary);
-const libraryName = process.platform === 'win32' ? 'agent_lens_engine.dll' :
-  process.platform === 'darwin' ? 'libagent_lens_engine.dylib' : 'libagent_lens_engine.so';
+const libraryName = process.platform === 'win32' ? 'aiguard_engine.dll' :
+  process.platform === 'darwin' ? 'libaiguard_engine.dylib' : 'libaiguard_engine.so';
 const sourceLibrary = path.join(path.dirname(sourceBinary), libraryName);
 const packageInfo = JSON.parse(readFileSync(path.join(core, 'package.json'), 'utf8'));
 assert.equal(packageInfo.name, '@google/gemini-cli-core');
@@ -84,7 +84,7 @@ assert.deepEqual(Object.values(HookEventName).sort(), [...EVENTS, 'BeforeModel',
 
 // Match the native tools' canonicalization, including macOS /tmp symlinks and
 // Windows short names (RUNNER~1), so the exact fixture boundary compares like paths.
-const base = resolveToRealPath(mkdtempSync(path.join(tmpdir(), "agent lens gemini 'quote' ")));
+const base = resolveToRealPath(mkdtempSync(path.join(tmpdir(), "ai guard gemini 'quote' ")));
 const state = path.join(base, 'state');
 const log = path.join(base, 'events.jsonl');
 const rules = path.join(base, 'rules.yaml');
@@ -101,7 +101,7 @@ function host(...args) {
   const result = spawnSync(binary, ['--state', state, ...args], {
     cwd: base, encoding: 'utf8', timeout: 15000,
   });
-  assert.equal(result.status, 0, `Agent Lens ${args[0]} failed: ${result.error?.message ?? result.stderr}`);
+  assert.equal(result.status, 0, `AI Agent Guardrails ${args[0]} failed: ${result.error?.message ?? result.stderr}`);
   return JSON.parse(result.stdout);
 }
 let started = false;
@@ -181,14 +181,14 @@ try {
   const tool = new WriteFileTool(config, undefined);
   const deniedPath = path.join(base, 'blocked.json');
   const allowedPath = path.join(base, 'allowed.json');
-  const deniedInput = { file_path: deniedPath, content: '{"marker":"AGENT_LENS_BLOCK_DEMO"}' };
+  const deniedInput = { file_path: deniedPath, content: '{"marker":"AIGUARD_BLOCK_DEMO"}' };
   const allowedInput = { file_path: allowedPath, content: '{"message":"allowed native control"}' };
   if (values['disable-policy']) host('stop'); // Deliberate mutation: the oracle MUST fail.
   const run = input => executeToolWithHooks(tool.build(input), 'write_file',
     new AbortController().signal, tool, undefined, undefined, config);
   const denied = await run(deniedInput);
-  check('native vendor execution reports Agent Lens policy denial',
-    denied.error?.type === 'execution_failed' && denied.error.message === 'Blocked by Agent Lens policy');
+  check('native vendor execution reports AI Agent Guardrails policy denial',
+    denied.error?.type === 'execution_failed' && denied.error.message === 'Blocked by AI Agent Guardrails policy');
   check('blocked harmless file does not exist', !existsSync(deniedPath));
   const allowed = await run(allowedInput);
   check('native vendor write_file positive control succeeds', allowed.error === undefined);
@@ -208,8 +208,8 @@ try {
     preRows[0].decision === 'block' && preRows[0].matched_rules.includes('demo-marker') && preRows[1].decision === 'allow');
   check('metadata capture omits raw tool inputs and content', rows.every(row =>
     !('input' in row) && !('payload' in row) && !('content' in row)) &&
-    !readFileSync(log, 'utf8').includes('AGENT_LENS_BLOCK_DEMO'));
-  const failClosedReason = 'Agent Lens failed to evaluate or record this action. Check local diagnostics.';
+    !readFileSync(log, 'utf8').includes('AIGUARD_BLOCK_DEMO'));
+  const failClosedReason = 'AI Agent Guardrails failed to evaluate or record this action. Check local diagnostics.';
   async function checkPreFailure(name, file) {
     const result = await run({ file_path: path.join(base, file), content: '{"message":"harmless failure probe"}' });
     check(`${name}: native tool reports hook denial`,

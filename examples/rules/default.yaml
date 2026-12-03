@@ -23,7 +23,7 @@ rules:
 
   - id: demo-marker
     description: Harmless sentinel for synthetic block demonstrations.
-    content_pattern: 'AGENT_LENS_BLOCK_DEMO'
+    content_pattern: 'AIGUARD_BLOCK_DEMO'
     action: block
 
   - id: audit-shell-tools

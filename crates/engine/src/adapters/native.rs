@@ -236,7 +236,7 @@ fn copilot_patch_args(text: &str) -> Result<Value> {
 
 pub(super) fn response(agent: &str, event: &str, blocked: bool, reason: &str) -> Value {
     let reason = if reason.trim().is_empty() {
-        "Blocked by Agent Lens policy"
+        "Blocked by AI Agent Guardrails policy"
     } else {
         reason
     };
@@ -509,15 +509,15 @@ mod tests {
             } else {
                 "permissionDecisionReason"
             };
-            assert_eq!(denial[key], "Blocked by Agent Lens policy");
+            assert_eq!(denial[key], "Blocked by AI Agent Guardrails policy");
         }
     }
 
     #[test]
     fn native_configuration_uses_flat_cursor_and_exact_copilot_argv() {
         for command in [
-            "'path with spaces/agent-lens' hook --agent cursor",
-            "& 'C:\\Agent Lens\\agent-lens.exe' hook --agent cursor",
+            "'path with spaces/aiguard' hook --agent cursor",
+            "& 'C:\\AI Agent Guardrails\\aiguard.exe' hook --agent cursor",
         ] {
             let config = adapters::config("cursor", command).unwrap();
             assert_eq!(config["version"], 1);
@@ -545,8 +545,8 @@ mod tests {
         .map(str::to_owned)
         .collect();
         for executable in [
-            "/path with spaces/agent-lens",
-            "C:\\Agent Lens\\agent-lens.exe",
+            "/path with spaces/aiguard",
+            "C:\\AI Agent Guardrails\\aiguard.exe",
         ] {
             let config = adapters::config_argv("copilot", executable, &args).unwrap();
             assert_eq!(config["version"], 1);
@@ -563,8 +563,8 @@ mod tests {
                 );
             }
         }
-        assert!(adapters::config("copilot", "agent-lens hook").is_err());
-        assert!(adapters::config_argv("cursor", "agent-lens", &[]).is_err());
+        assert!(adapters::config("copilot", "aiguard hook").is_err());
+        assert!(adapters::config_argv("cursor", "aiguard", &[]).is_err());
         for bad in ["", " ", "bad\nexe", "bad\0exe"] {
             assert!(adapters::config("cursor", bad).is_err());
             assert!(adapters::config_argv("copilot", bad, &[]).is_err());
@@ -576,7 +576,7 @@ mod tests {
             vec!["x".repeat(65536)],
             vec![String::new(); 129],
         ] {
-            assert!(adapters::config_argv("copilot", "agent-lens", &args).is_err());
+            assert!(adapters::config_argv("copilot", "aiguard", &args).is_err());
         }
     }
 

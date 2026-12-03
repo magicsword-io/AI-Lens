@@ -1,7 +1,7 @@
 import { loadCatalog } from "./catalog";
 
-export const repository = "https://github.com/magicsword-io/AI-Lens";
-export const releaseVersion = "0.3.1";
+export const repository = "https://github.com/magicsword-io/ai-agent-guardrails";
+export const releaseVersion = "0.4.0";
 export const releaseTag = `v${releaseVersion}`;
 export const releaseURL = `${repository}/releases/tag/${releaseTag}`;
 export const releaseAsset = (filename: string) =>
@@ -12,9 +12,12 @@ export const downloads = [
   { id: "macos", name: "macOS", architecture: "Apple Silicon", platform: "macos-aarch64" },
 ].map((platform) => ({
   ...platform,
-  filename: `agent-lens-${releaseVersion}-${platform.platform}.zip`,
-  url: releaseAsset(`agent-lens-${releaseVersion}-${platform.platform}.zip`),
+  filename: `aiguard-${releaseVersion}-${platform.platform}.zip`,
+  url: releaseAsset(`aiguard-${releaseVersion}-${platform.platform}.zip`),
 }));
+/** MagicSword link with UTM tags, so visits from this site can be attributed. */
+export const magicsword = (placement: string) =>
+  `https://www.magicsword.io/?utm_source=aiagentguardrails&utm_medium=referral&utm_campaign=aiagentguardrails&utm_content=${placement}`;
 export const source = (path: string) => `${repository}/blob/main/${path}`;
 export const href = (path = "") =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;

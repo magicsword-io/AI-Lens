@@ -4,7 +4,7 @@
   "artifact": {
     "release": "v0.1.0",
     "source_commit": "3d56fed43d7505fde7ca41b946bac9436a84e586",
-    "archive": "agent-lens-0.1.0-linux-x86_64.zip",
+    "archive": "aiguard-0.1.0-linux-x86_64.zip",
     "sha256": "2d48df452ea086b725c47a209f6109d426049b4b264ed723acb5bcdd444ee9a9"
   },
   "runner_sha256": "11290e89a9dd3c9c9b81686860a71078f62e587c2d7f99af16e7e42d5b462d83",

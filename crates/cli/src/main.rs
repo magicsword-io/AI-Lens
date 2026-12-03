@@ -1,3 +1,4 @@
+mod init;
 mod loader;
 mod state;
 mod telemetry;
@@ -17,10 +18,10 @@ const MAX_INPUT: u64 = 1024 * 1024;
 #[derive(Parser)]
 #[command(
     version,
-    about = "See what AI agents do. Learn with JSONL telemetry and cooperative hook policies."
+    about = "AI Agent Guardrails: see what AI coding agents ask their tools to do, and block the risky requests."
 )]
 struct Cli {
-    #[arg(long, global = true, default_value = ".agent-lens")]
+    #[arg(long, global = true, default_value = ".aiguard")]
     state: PathBuf,
     #[command(subcommand)]
     command: Command,
@@ -84,6 +85,36 @@ enum Command {
         #[arg(long)]
         shell: Option<Shell>,
     },
+    /// One-step setup: install aiguard, create default rules, and register hooks.
+    Init {
+        /// Client(s) to set up; repeat or comma-separate. Default: every detected client.
+        #[arg(long = "agent", value_delimiter = ',')]
+        agents: Vec<Agent>,
+        /// Treat DIR as the home directory (client settings and the .aiguard folder).
+        #[arg(long, value_name = "DIR")]
+        home: Option<PathBuf>,
+        /// Apply without asking for confirmation.
+        #[arg(long, short)]
+        yes: bool,
+        /// Show what would change and write nothing.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Remove aiguard hooks from client settings and turn collection off.
+    Uninstall {
+        /// Client(s) to remove; repeat or comma-separate. Default: every client with aiguard hooks.
+        #[arg(long = "agent", value_delimiter = ',')]
+        agents: Vec<Agent>,
+        /// Treat DIR as the home directory (client settings and the .aiguard folder).
+        #[arg(long, value_name = "DIR")]
+        home: Option<PathBuf>,
+        /// Apply without asking for confirmation.
+        #[arg(long, short)]
+        yes: bool,
+        /// Show what would change and write nothing.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Validate YAML rule syntax, selectors and regexes using the DLL.
     RulesCheck {
         #[arg(long)]
@@ -112,7 +143,7 @@ fn validate(engine: &Engine, yaml: &str) -> Result<Value> {
 fn timestamp(event: &mut Value) {
     event["timestamp"] =
         json!(chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true));
-    event["observer"] = json!({"name":"agent-lens","version":env!("CARGO_PKG_VERSION")});
+    event["observer"] = json!({"name":"aiguard","version":env!("CARGO_PKG_VERSION")});
 }
 
 fn quote(value: &str, shell: Shell) -> Result<String> {
@@ -156,6 +187,100 @@ fn hermes_quote(value: &str, windows: bool) -> Result<String> {
     }
 }
 
+/// Validate the policy, prove the output is writable, and persist an enabled state.
+fn activate(
+    engine: &Engine,
+    state_dir: &Path,
+    output: &Path,
+    policy: &Path,
+    capture_content: bool,
+) -> Result<State> {
+    let policy = fs::canonicalize(policy).context("rules path must exist")?;
+    validate(engine, &rules(&policy)?)?;
+    let output = state::output_path(output)?;
+    if output == policy {
+        bail!("output must differ from rules file");
+    }
+    let state = State::open(state_dir)?;
+    if output.starts_with(&state.dir) {
+        bail!("choose an output outside the state directory");
+    }
+    let file = state::private_file(&output).context("output parent must exist and be writable")?;
+    state::lock(&file)?;
+    // Prove a write handle before activating; empty logs are valid JSONL.
+    file.sync_all()?;
+    state.write(&Config {
+        enabled: true,
+        output,
+        rules: policy,
+        capture_content,
+    })?;
+    Ok(state)
+}
+
+/// Build the reviewable hook snippet for one client, invoking `exe` with `state_dir`.
+fn config_snippet(
+    engine: &Engine,
+    agent: Agent,
+    shell: Option<Shell>,
+    exe: &Path,
+    state_dir: &Path,
+) -> Result<Value> {
+    // Hermes invokes argv directly; Gemini selects its own host shell.
+    // Both need the native dialect even when --shell was supplied.
+    let native_shell = if cfg!(windows) && !matches!(agent, Agent::Hermes) {
+        Shell::Powershell
+    } else {
+        Shell::Posix
+    };
+    let shell = if matches!(agent, Agent::Gemini) {
+        native_shell
+    } else {
+        shell.unwrap_or(native_shell)
+    };
+    let dir = absolute(state_dir)?;
+    let exe_text = exe.to_str().context("executable path is not UTF-8")?;
+    let dir_text = dir.to_str().context("state path is not UTF-8")?;
+    if matches!(agent, Agent::Copilot | Agent::Cowork) {
+        // Copilot CLI and Cowork support direct execution with argument arrays.
+        return engine.call(&json!({
+            "operation":"config", "agent":agent.name(), "executable":exe_text,
+            "args":["--state",dir_text,"hook","--agent",agent.name()]
+        }));
+    }
+    let command = if matches!(agent, Agent::Gemini) {
+        let prefix = if matches!(shell, Shell::Powershell) {
+            "& "
+        } else {
+            ""
+        };
+        format!(
+            "{prefix}{} --state {} hook --agent gemini",
+            gemini_quote(exe_text, shell)?,
+            gemini_quote(dir_text, shell)?
+        )
+    } else if matches!(agent, Agent::Hermes) {
+        format!(
+            "{} --state {} hook --agent hermes",
+            hermes_quote(exe_text, cfg!(windows))?,
+            hermes_quote(dir_text, cfg!(windows))?
+        )
+    } else {
+        let prefix = if matches!(shell, Shell::Powershell) {
+            "& "
+        } else {
+            ""
+        };
+        format!(
+            "{prefix}{} --state {} hook --agent {}",
+            quote(exe_text, shell)?,
+            quote(dir_text, shell)?,
+            agent.name()
+        )
+    };
+    engine.call(&json!({"operation":"config","agent":agent.name(),"command":command}))
+}
+
 fn run(cli: &Cli) -> Result<()> {
     match &cli.command {
         Command::Telemetry(args) => telemetry::run(args)?,
@@ -165,27 +290,7 @@ fn run(cli: &Cli) -> Result<()> {
             capture_content,
         } => {
             let engine = Engine::load()?;
-            let policy = fs::canonicalize(policy).context("rules path must exist")?;
-            validate(&engine, &rules(&policy)?)?;
-            let output = state::output_path(output)?;
-            if output == policy {
-                bail!("output must differ from rules file");
-            }
-            let state = State::open(&cli.state)?;
-            if output.starts_with(&state.dir) {
-                bail!("choose an output outside the state directory");
-            }
-            let file =
-                state::private_file(&output).context("output parent must exist and be writable")?;
-            state::lock(&file)?;
-            // Prove a write handle before activating; empty logs are valid JSONL.
-            file.sync_all()?;
-            state.write(&Config {
-                enabled: true,
-                output,
-                rules: policy,
-                capture_content: *capture_content,
-            })?;
+            let state = activate(&engine, &cli.state, output, policy, *capture_content)?;
             println!(
                 "{}",
                 json!({"enabled":true,"state":state.dir,"capture_content":capture_content})
@@ -211,65 +316,23 @@ fn run(cli: &Cli) -> Result<()> {
             println!("{result}");
         }
         Command::Config { agent, shell } => {
-            // Hermes invokes argv directly; Gemini selects its own host shell.
-            // Both need the native dialect even when --shell was supplied.
-            let native_shell = if cfg!(windows) && !matches!(agent, Agent::Hermes) {
-                Shell::Powershell
-            } else {
-                Shell::Posix
-            };
-            let shell = if matches!(agent, Agent::Gemini) {
-                native_shell
-            } else {
-                shell.unwrap_or(native_shell)
-            };
             let exe = std::env::current_exe()?;
-            let dir = absolute(&cli.state)?;
-            let exe_text = exe.to_str().context("executable path is not UTF-8")?;
-            let dir_text = dir.to_str().context("state path is not UTF-8")?;
-            if matches!(agent, Agent::Copilot | Agent::Cowork) {
-                // Copilot CLI and Cowork support direct execution with argument arrays.
-                let result = Engine::load()?.call(&json!({
-                    "operation":"config", "agent":agent.name(), "executable":exe_text,
-                    "args":["--state",dir_text,"hook","--agent",agent.name()]
-                }))?;
-                println!("{}", serde_json::to_string_pretty(&result)?);
-                return Ok(());
-            }
-            let command = if matches!(agent, Agent::Gemini) {
-                let prefix = if matches!(shell, Shell::Powershell) {
-                    "& "
-                } else {
-                    ""
-                };
-                format!(
-                    "{prefix}{} --state {} hook --agent gemini",
-                    gemini_quote(exe_text, shell)?,
-                    gemini_quote(dir_text, shell)?
-                )
-            } else if matches!(agent, Agent::Hermes) {
-                format!(
-                    "{} --state {} hook --agent hermes",
-                    hermes_quote(exe_text, cfg!(windows))?,
-                    hermes_quote(dir_text, cfg!(windows))?
-                )
-            } else {
-                let prefix = if matches!(shell, Shell::Powershell) {
-                    "& "
-                } else {
-                    ""
-                };
-                format!(
-                    "{prefix}{} --state {} hook --agent {}",
-                    quote(exe_text, shell)?,
-                    quote(dir_text, shell)?,
-                    agent.name()
-                )
-            };
-            let result = Engine::load()?
-                .call(&json!({"operation":"config","agent":agent.name(),"command":command}))?;
+            let engine = Engine::load()?;
+            let result = config_snippet(&engine, *agent, *shell, &exe, &cli.state)?;
             println!("{}", serde_json::to_string_pretty(&result)?);
         }
+        Command::Init {
+            agents,
+            home,
+            yes,
+            dry_run,
+        } => init::init(agents, home.as_deref(), *yes, *dry_run)?,
+        Command::Uninstall {
+            agents,
+            home,
+            yes,
+            dry_run,
+        } => init::uninstall(agents, home.as_deref(), *yes, *dry_run)?,
         Command::Hook { agent, event } => {
             hook(cli, *agent, event.as_deref())?;
         }
@@ -325,7 +388,8 @@ fn error_response(agent: Agent, event: Option<&str>, payload: Option<&Value>) ->
     // A known pre-action must get its native deny even if the DLL/rules/log fails.
     let supplied = payload.and_then(|p| p["hook_event_name"].as_str());
     let known = [event, supplied];
-    let reason = "Agent Lens failed to evaluate or record this action. Check local diagnostics.";
+    let reason =
+        "AI Agent Guardrails failed to evaluate or record this action. Check local diagnostics.";
     match agent {
         Agent::Claude | Agent::Codex | Agent::Cowork if known.contains(&Some("PreToolUse")) => {
             Some(
@@ -365,7 +429,7 @@ fn neutral_response(agent: Agent, event: Option<&str>, payload: Option<&Value>) 
             .iter()
             .any(|name| matches!(name, Some("preToolUse" | "subagentStart")))
     {
-        // Cursor requires a valid permission schema even while Lens is inactive.
+        // Cursor requires a valid permission schema even while aiguard is inactive.
         json!({"permission":"allow"})
     } else {
         json!({})
@@ -403,7 +467,7 @@ fn hook_response(cli: &Cli, agent: Agent, event: Option<&str>, reader: impl Read
         Err(_) => {
             // Parsing errors may contain raw input. Do not echo them into agent
             // transcripts, CI logs or terminal history.
-            eprintln!("agent-lens: hook evaluation/telemetry failed; check state, rules, companion library and output permissions");
+            eprintln!("aiguard: hook evaluation/telemetry failed; check state, rules, companion library and output permissions");
             if let Some(response) = error_response(agent, event, payload.as_ref()) {
                 Ok(response)
             } else {
@@ -415,7 +479,7 @@ fn hook_response(cli: &Cli, agent: Agent, event: Option<&str>, reader: impl Read
 fn main() {
     let cli = Cli::parse();
     if let Err(err) = run(&cli) {
-        eprintln!("agent-lens: {err:#}");
+        eprintln!("aiguard: {err:#}");
         std::process::exit(1);
     }
 }
@@ -479,7 +543,7 @@ mod tests {
             ] {
                 assert!(gemini_quote(&format!("/tmp/literal-${name}"), shell).is_err());
                 assert!(gemini_quote(
-                    &format!(r"C:\Agent Lens\${name}-suffix\agent-lens.exe"),
+                    &format!(r"C:\AI Agent Guardrails\${name}-suffix\aiguard.exe"),
                     shell
                 )
                 .is_err());

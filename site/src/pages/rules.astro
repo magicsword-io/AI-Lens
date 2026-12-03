@@ -288,19 +288,25 @@ const fields = [
               </p>
             </li>
           </ol>
+          <div class="callout">
+            <strong>Used <code>aiguard init</code>? Edit in place.</strong>
+            <p>Your policy is <code>~/.aiguard/rules.yaml</code> and changes apply
+              on the next tool call. Run <code>rules-check</code> on it after every edit:
+              a broken rules file makes aiguard block <em>every</em> tool call, by design.</p>
+          </div>
           <CodeBlock
             code={`# Validate your manually combined policy
-./agent-lens rules-check --rules ./my-rules.yaml
+./aiguard rules-check --rules ./my-rules.yaml
 
 # Select it explicitly for collection
-./agent-lens --state "$PWD/lens-state" start \\
+./aiguard --state "$PWD/aiguard-state" start \\
   --output "$PWD/events.jsonl" --rules "$PWD/my-rules.yaml"`}
             label="Shell · validate and select"
           />
           <p>
-            On Windows use <code>.\agent-lens.exe</code> and PowerShell path
+            On Windows use <code>.\aiguard.exe</code> and PowerShell path
             variables as shown in{" "}
-            <a href={href("getting-started/#connect")}>getting started</a>.{" "}
+            <a href={href("getting-started/#init")}>getting started</a>.{" "}
             <code>rules-check</code> returns <code>valid</code> and parsed{" "}
             <code>rule_ids</code>; it does not activate collection.
           </p>

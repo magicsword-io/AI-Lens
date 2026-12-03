@@ -304,7 +304,7 @@ fn cursor(value: Option<&Value>) -> Result<Option<String>> {
 
 fn token(args: &Args, provider: &Provider) -> Result<String> {
     if args.test_endpoint.is_some() {
-        return Ok("agent-lens-offline-test".into());
+        return Ok("aiguard-offline-test".into());
     }
     let name = args.token_env.as_deref().unwrap_or(provider.token_env);
     ensure!(
@@ -336,7 +336,7 @@ fn fetch(
     let request = agent
         .get(url.as_str())
         .header("Accept", "application/json")
-        .header("User-Agent", "agent-lens-telemetry");
+        .header("User-Agent", "aiguard-telemetry");
     let request = match provider.source.as_str() {
         "cursor-audit" => request.header(
             "Authorization",
@@ -675,7 +675,7 @@ mod tests {
         assert!(requests[0].starts_with("GET /audit?"));
         assert!(requests[0]
             .to_lowercase()
-            .contains("authorization: bearer agent-lens-offline-test"));
+            .contains("authorization: bearer aiguard-offline-test"));
         assert!(!requests[0].contains("after="));
         assert!(requests[1].contains("after=audit-1"));
         assert!(requests[0].contains("effective_at%5Bgte%5D="));
@@ -723,7 +723,7 @@ mod tests {
         }
         let dir = tempfile::tempdir().unwrap();
         let mut a = args(dir.path(), "openai-audit");
-        a.token_env = Some("AGENT_LENS_DEFINITELY_UNSET_AUDIT_TEST".into());
+        a.token_env = Some("AIGUARD_DEFINITELY_UNSET_AUDIT_TEST".into());
         assert!(token(&a, &Provider::new(&a).unwrap()).is_err());
     }
 
@@ -743,7 +743,7 @@ mod tests {
         handle.join().unwrap();
         assert!(requests.lock().unwrap()[0]
             .to_lowercase()
-            .contains("authorization: bearer agent-lens-offline-test"));
+            .contains("authorization: bearer aiguard-offline-test"));
         assert_eq!(
             destination.accept().unwrap_err().kind(),
             std::io::ErrorKind::WouldBlock
@@ -915,7 +915,7 @@ mod tests {
             (
                 "anthropic-compliance",
                 include_str!("../../../../examples/telemetry/audit-anthropic.json"),
-                "x-api-key: agent-lens-offline-test",
+                "x-api-key: aiguard-offline-test",
                 "created_at.gte=",
             ),
             (
@@ -952,7 +952,7 @@ mod tests {
             if source == "cursor-audit" {
                 assert!(request.contains(
                     &base64::engine::general_purpose::STANDARD
-                        .encode("agent-lens-offline-test:")
+                        .encode("aiguard-offline-test:")
                         .to_lowercase()
                 ));
             }

@@ -53,7 +53,7 @@ def valid_metadata(row):
             and isinstance(row['timestamp'], str)
             and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z', row['timestamp']))
             and isinstance(observer, dict) and set(observer) == {'name', 'version'}
-            and observer['name'] == 'agent-lens' and identifier(observer['version'])
+            and observer['name'] == 'aiguard' and identifier(observer['version'])
             and isinstance(row['matched_rules'], list)
             and all(identifier(rule) for rule in row['matched_rules'])
             and all(identifier(row[key]) for key in IDENTIFIERS & set(row)))
@@ -192,7 +192,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--agent', required=True, choices=('codex', 'hermes'))
     parser.add_argument('--client', help='Client executable; defaults to the agent name on PATH')
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/agent-lens')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/aiguard')
     parser.add_argument('--model', required=True, help='An OpenAI model available to your API key')
     parser.add_argument('--report', type=Path, required=True, help='Safe assertion report (raw client output is never saved)')
     parser.add_argument('--timeout', type=int, default=180)
@@ -223,7 +223,7 @@ def main():
         parser.error('Client executable not found')
     binary = args.binary.resolve()
     if not binary.is_file():
-        parser.error('Build the Agent Lens CLI/library pair first, or use --binary')
+        parser.error('Build the AI Agent Guardrails CLI/library pair first, or use --binary')
     if args.drop_linux_caps and not shutil.which('setpriv'):
         parser.error('setpriv is required for --drop-linux-caps')
     env = {k: v for k, v in os.environ.items() if k in ENV_NAMES}
@@ -231,8 +231,8 @@ def main():
     env['OPENAI_API_KEY'] = os.environ['OPENAI_API_KEY']
     env['OPENAI_BASE_URL'] = 'https://api.openai.com/v1'
     rules = ROOT / 'examples/rules/default.yaml'
-    library = binary.with_name('libagent_lens_engine.dylib' if platform.system() == 'Darwin'
-                               else 'libagent_lens_engine.so')
+    library = binary.with_name('libaiguard_engine.dylib' if platform.system() == 'Darwin'
+                               else 'libaiguard_engine.so')
     summary = {'agent': args.agent, 'model': args.model, 'platform': platform.platform(),
                'binary_sha256': digest(binary), 'library_sha256': digest(library),
                'policy_sha256': digest(rules), 'policy': 'examples/rules/default.yaml',
@@ -265,7 +265,7 @@ def main():
 
 
 def execute(args, client, binary, report, env, rules, summary, all_events):
-    with tempfile.TemporaryDirectory(prefix='agent-lens-live-', dir=report.parent) as tmp:
+    with tempfile.TemporaryDirectory(prefix='aiguard-live-', dir=report.parent) as tmp:
         base = Path(tmp)
         state, log = base / 'state', base / 'events.jsonl'
         def host(*command):
@@ -308,8 +308,8 @@ def execute(args, client, binary, report, env, rules, summary, all_events):
                                '--skip-git-repo-check', '--dangerously-bypass-hook-trust', '--json',
                                '--cd', str(work), '--sandbox', 'workspace-write', '--model', args.model,
                                '-c', 'approval_policy="never"', '-c', 'model_reasoning_effort="low"',
-                               '-c', 'model_provider="agent_lens_live"',
-                               '-c', 'model_providers.agent_lens_live=' + toml({
+                               '-c', 'model_provider="aiguard_live"',
+                               '-c', 'model_providers.aiguard_live=' + toml({
                                    'name': 'OpenAI', 'base_url': 'https://api.openai.com/v1',
                                    'env_key': 'OPENAI_API_KEY', 'wire_api': 'responses'}),
                                '-c', 'features.hooks=true', '-c', 'hooks=' + toml(config['hooks']), prompt]

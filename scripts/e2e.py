@@ -14,8 +14,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-BIN = Path(os.environ.get('AGENT_LENS_BIN', ROOT / 'target/release' / ('agent-lens.exe' if os.name == 'nt' else 'agent-lens'))).resolve()
-LIB_NAME = 'agent_lens_engine.dll' if os.name == 'nt' else ('libagent_lens_engine.dylib' if sys.platform == 'darwin' else 'libagent_lens_engine.so')
+BIN = Path(os.environ.get('AIGUARD_BIN', ROOT / 'target/release' / ('aiguard.exe' if os.name == 'nt' else 'aiguard'))).resolve()
+LIB_NAME = 'aiguard_engine.dll' if os.name == 'nt' else ('libaiguard_engine.dylib' if sys.platform == 'darwin' else 'libaiguard_engine.so')
 checks = []
 
 
@@ -39,7 +39,7 @@ def event(path='src/main.rs', name='PreToolUse', **extra):
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix='agent lens ') as tmp:
+    with tempfile.TemporaryDirectory(prefix='ai guard ') as tmp:
         base = Path(tmp)
         state, log = base / "state's space", base / 'events.jsonl'
         rules = base / 'rules.yaml'
@@ -125,7 +125,7 @@ rules:
         hermes_native = subprocess.run(hermes_argv, input=json.dumps(hermes_input), text=True, capture_output=True, timeout=15)
         check('AL-004 Hermes exact argv command emits native block', hermes_native.returncode == 0 and json.loads(hermes_native.stdout)['action'] == 'block')
         gemini_pre = event('.env', 'BeforeTool', tool_name='read_file')
-        check('AL-GEM-002 Gemini native denial', run('hook', '--agent', 'gemini', payload=gemini_pre) == {'decision': 'deny', 'reason': 'Blocked by Agent Lens policy'})
+        check('AL-GEM-002 Gemini native denial', run('hook', '--agent', 'gemini', payload=gemini_pre) == {'decision': 'deny', 'reason': 'Blocked by AI Agent Guardrails policy'})
         check('AL-GEM-002 Gemini allowed tools defer native permissions', run('hook', '--agent', 'gemini', payload=event('README.md', 'BeforeTool', tool_name='read_file')) == {})
         run('hook', '--agent', 'gemini', payload=event('.env', 'AfterTool', tool_name='read_file', tool_response={'llmContent': 'SYNTHETIC_PRIVATE_RESPONSE'}))
         gemini_row = json.loads(log.read_text().splitlines()[-1])
@@ -232,14 +232,14 @@ rules:
         check('AL-001 EXE fails when companion library absent', True)
         # Exercise actual exported allocator/free pair and input rejection.
         lib = ctypes.CDLL(str(BIN.parent / LIB_NAME))
-        lib.agent_lens_abi_version.restype = ctypes.c_uint32
-        lib.agent_lens_process.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
-        lib.agent_lens_process.restype = ctypes.c_void_p
-        lib.agent_lens_free.argtypes = [ctypes.c_void_p]
-        check('AL-001 ABI version', lib.agent_lens_abi_version() == 1)
-        ptr = lib.agent_lens_process(None, 0)
+        lib.aiguard_abi_version.restype = ctypes.c_uint32
+        lib.aiguard_process.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        lib.aiguard_process.restype = ctypes.c_void_p
+        lib.aiguard_free.argtypes = [ctypes.c_void_p]
+        check('AL-001 ABI version', lib.aiguard_abi_version() == 1)
+        ptr = lib.aiguard_process(None, 0)
         envelope = json.loads(ctypes.string_at(ptr))
-        lib.agent_lens_free(ptr)
+        lib.aiguard_free(ptr)
         check('AL-001 null ABI input rejected safely', envelope['ok'] is False)
         demo_log = base / 'demo.jsonl'
         check('AL-005 synthetic demo', run('demo', '--output', demo_log)['synthetic_events'] == 5)

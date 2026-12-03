@@ -13,18 +13,18 @@ from release_artifacts import PLATFORMS, dependency_sha256, prepare, sha256
 
 class ReleaseArtifactsTest(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="lens-release-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aiguard-release-test-")
         self.addCleanup(self.temp.cleanup)
         self.input = Path(self.temp.name) / "input"
         self.input.mkdir()
         self.output = Path(self.temp.name) / "output"
         self.source = "a" * 40
         for target, arch in PLATFORMS.items():
-            directory = self.input / f"agent-lens-{target}"
+            directory = self.input / f"aiguard-{target}"
             directory.mkdir()
             packages = directory / "dist"
             packages.mkdir()
-            name = f"agent-lens-0.3.0-{target}-{arch}.zip"
+            name = f"aiguard-0.3.0-{target}-{arch}.zip"
             archive = packages / name
             archive.write_bytes(b"synthetic package " + target.encode())
             digest = sha256(archive)
@@ -39,7 +39,7 @@ class ReleaseArtifactsTest(unittest.TestCase):
         prepare(self.input, self.output, "v0.3.0", self.source)
 
     def change_report(self, **changes):
-        path = self.input / "agent-lens-linux/build-provenance.json"
+        path = self.input / "aiguard-linux/build-provenance.json"
         data = json.loads(path.read_text())
         data.update(changes)
         path.write_text(json.dumps(data))
@@ -58,11 +58,11 @@ class ReleaseArtifactsTest(unittest.TestCase):
         self.assertEqual(len(report["builds"]), 3)
 
     def test_missing_platform(self):
-        (self.input / "agent-lens-windows").rename(self.input / "unexpected")
+        (self.input / "aiguard-windows").rename(self.input / "unexpected")
         self.assert_rejected("platform artifact")
 
     def test_corrupt_package(self):
-        next((self.input / "agent-lens-linux/dist").glob("*.zip")).write_bytes(b"corrupt")
+        next((self.input / "aiguard-linux/dist").glob("*.zip")).write_bytes(b"corrupt")
         self.assert_rejected("checksum mismatch")
 
     def test_wrong_source(self):
@@ -82,7 +82,7 @@ class ReleaseArtifactsTest(unittest.TestCase):
         self.assert_rejected("package provenance mismatch")
 
     def test_extra_package(self):
-        (self.input / "agent-lens-linux/dist/extra.zip").write_bytes(b"extra")
+        (self.input / "aiguard-linux/dist/extra.zip").write_bytes(b"extra")
         self.assert_rejected("package inventory")
 
     def test_dependency_identity_survives_windows_checkout_conversion(self):

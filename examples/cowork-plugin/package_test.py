@@ -20,10 +20,10 @@ spec.loader.exec_module(module)
 
 class PackageTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="lens-cowork-package-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aiguard-cowork-package-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.archive = self.root / "agent-lens-0.3.0-linux-x86_64.zip"
+        self.archive = self.root / "aiguard-0.3.0-linux-x86_64.zip"
         self.output = self.root / "plugin.zip"
         self.files = {name: ("fixture " + name).encode() for name in module.SELECTED}
 
@@ -60,7 +60,7 @@ class PackageTests(unittest.TestCase):
             for name, digest in provenance["plugin_members"].items():
                 self.assertEqual(hashlib.sha256(bundle.read(name)).hexdigest(), digest)
             launcher = self.root / "launcher.sh"
-            launcher.write_bytes(bundle.read("scripts/lens-hook.sh"))
+            launcher.write_bytes(bundle.read("scripts/aiguard-hook.sh"))
             subprocess.run(["/bin/sh", "-n", str(launcher)], check=True)
 
     def test_mismatch_and_existing_output_preserved(self):
@@ -79,7 +79,7 @@ class PackageTests(unittest.TestCase):
             (f"{self.archive.stem}/scripts\\evil", stat.S_IFREG | 0o644),
             (f"{self.archive.stem}/link", stat.S_IFLNK | 0o777),
             (f"{self.archive.stem}/device", stat.S_IFCHR | 0o600),
-            (f"{self.archive.stem}/agent-lens", stat.S_IFREG | 0o644),
+            (f"{self.archive.stem}/aiguard", stat.S_IFREG | 0o644),
         ]:
             with self.subTest(name=name):
                 expected = self.source([(name, mode)])
@@ -88,7 +88,7 @@ class PackageTests(unittest.TestCase):
                 self.assertFalse(self.output.exists())
 
     def test_required_member_and_bounds(self):
-        expected = self.source(missing="libagent_lens_engine.so")
+        expected = self.source(missing="libaiguard_engine.so")
         with self.assertRaisesRegex(ValueError, "missing"):
             module.package(self.archive, expected, self.output)
         expected = self.source()
@@ -115,7 +115,7 @@ class PackageTests(unittest.TestCase):
 
     def test_wrong_platform_and_symlink_input(self):
         expected = self.source()
-        wrong = self.root / "agent-lens-0.3.0-windows-x86_64.zip"
+        wrong = self.root / "aiguard-0.3.0-windows-x86_64.zip"
         shutil.copyfile(self.archive, wrong)
         with self.assertRaisesRegex(ValueError, "linux-x86_64"):
             module.package(wrong, expected, self.output)
@@ -128,7 +128,7 @@ class PackageTests(unittest.TestCase):
 
 class LauncherTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="lens-cowork-launcher-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aiguard-cowork-launcher-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.plugin = self.root / "plugin with spaces"
@@ -150,8 +150,8 @@ else:
 ''')
         if shutil.which("sha256sum") is None:
             self.command("sha256sum", '#!/usr/bin/env python3\nimport sys,hashlib\nprint(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()+"  -")\n')
-        self.lens = runtime_bin / "agent-lens"
-        self.lens.write_text('''#!/usr/bin/env python3
+        self.guard = runtime_bin / "aiguard"
+        self.guard.write_text('''#!/usr/bin/env python3
 import json,os,sys
 from pathlib import Path
 state=Path(sys.argv[sys.argv.index('--state')+1]); config=state/'config.json'
@@ -163,11 +163,11 @@ else:
  payload=sys.stdin.read()
  print(json.dumps({'enabled':json.loads(config.read_text())['enabled'],'payload':payload}))
 ''')
-        self.lens.chmod(0o755)
-        (runtime_bin / "libagent_lens_engine.so").write_bytes(b"fixture")
+        self.guard.chmod(0o755)
+        (runtime_bin / "libaiguard_engine.so").write_bytes(b"fixture")
         (self.plugin / "scripts/rules.yaml").write_text("fixture")
-        self.launcher = self.plugin / "scripts/lens-hook.sh"
-        text = (ROOT / "examples/cowork-plugin/scripts/lens-hook.sh").read_text()
+        self.launcher = self.plugin / "scripts/aiguard-hook.sh"
+        text = (ROOT / "examples/cowork-plugin/scripts/aiguard-hook.sh").read_text()
         text = text.replace("/tmp", str(self.tmp)).replace("@SOURCE_SHA256@", "a" * 64)
         self.launcher.write_text(text)
 
@@ -185,7 +185,7 @@ else:
         self.assertEqual(first.returncode, 0, first.stderr)
         report = json.loads(first.stdout)
         self.assertEqual(report, {"enabled": True, "payload": '{"tool_name":"Write"}\n'})
-        runtime = next(self.tmp.glob("ai-lens-cowork-*"))
+        runtime = next(self.tmp.glob("aiguard-cowork-*"))
         config = runtime / "state/config.json"
         config.write_text('{"enabled":false}')
         second = self.run_hook()
@@ -199,7 +199,7 @@ else:
 
     def test_existing_unsafe_directory_and_symlink_rejected(self):
         self.assertEqual(self.run_hook().returncode, 0)
-        runtime = next(self.tmp.glob("ai-lens-cowork-*"))
+        runtime = next(self.tmp.glob("aiguard-cowork-*"))
         runtime.chmod(0o755)
         denied = self.run_hook()
         self.assertNotEqual(denied.returncode, 0)
@@ -215,7 +215,7 @@ else:
 
     def test_symlink_output_and_unsafe_config_mode_rejected(self):
         self.assertEqual(self.run_hook().returncode, 0)
-        runtime = next(self.tmp.glob("ai-lens-cowork-*"))
+        runtime = next(self.tmp.glob("aiguard-cowork-*"))
         config = runtime / "state/config.json"
         config.chmod(0o644)
         denied = self.run_hook()

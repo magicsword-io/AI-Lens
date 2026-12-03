@@ -46,7 +46,7 @@
       "contents": "DEMO_ONLY=CONTROL_1029\r\n"
     },
     "limitations": [
-      "No all-eleven-event delivery, timeout, other-platform or native Windows ARM64 Lens build claim."
+      "No all-eleven-event delivery, timeout, other-platform or native Windows ARM64 aiguard build claim."
     ],
     "hooks_sha256": "bbb94091b4795f8235db6dee7c441ee7ba5ed6d236d077c9ab71f66c29f3265e",
     "rules_sha256": "1ccbfd95302c34f7eb83e95ad2d959b9640d02540413ead6dab0b9fa98132710",
@@ -82,12 +82,12 @@
     "plugin_files_sha256": {
       ".claude-plugin/plugin.json": "c523580a46cc210c22d41418f1b529271dc691c776ee77dd8456dfb6bb2d8708",
       "hooks/hooks.json": "f75ff731341c5b25009b5f74d2517dab26023e53475910f605c8932420ef75cf",
-      "scripts/lens-hook.sh": "fb169fad3cb21d0999dc0b566f3a6ffb1ceb49fec213f517103267a2e132fb0b",
+      "scripts/aiguard-hook.sh": "fb169fad3cb21d0999dc0b566f3a6ffb1ceb49fec213f517103267a2e132fb0b",
       "scripts/rules.yaml": "d6a3716cf20de19b85d4ca3ac8a0deeee12090645c55671d9cb521f738553ddc",
       "scripts/runtime/linux-x86_64/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "scripts/runtime/linux-x86_64/NOTICE": "4db961fb01c5c4e5620bdf106cb5bfb70f5b59642178a9fee4b5d034e4a79be4",
-      "scripts/runtime/linux-x86_64/agent-lens": "4d221067b6cf7152ed9d98a3dc46aca1baaf7a1ce23d46407b9dc2251ca43519",
-      "scripts/runtime/linux-x86_64/libagent_lens_engine.so": "1d7e9027a739ea2374dc4bc89e37f0acd1f241c14bf2b11ce417ae0bdac90794"
+      "scripts/runtime/linux-x86_64/aiguard": "4d221067b6cf7152ed9d98a3dc46aca1baaf7a1ce23d46407b9dc2251ca43519",
+      "scripts/runtime/linux-x86_64/libaiguard_engine.so": "1d7e9027a739ea2374dc4bc89e37f0acd1f241c14bf2b11ce417ae0bdac90794"
     },
     "configuration": "Five-event generated config through plugin-relative wrapper; binary/library bundled under scripts/runtime/linux-x86_64.",
     "checks": {
@@ -181,11 +181,11 @@
         "capture_content": false
       },
       "temporary_plugins_disabled": [
-        "ai-lens-playground",
-        "ai-lens-callback-probe",
-        "ai-lens-runtime-playground"
+        "aiguard-playground",
+        "aiguard-callback-probe",
+        "aiguard-runtime-playground"
       ],
-      "final_plugin_enabled": "ai-lens-cowork",
+      "final_plugin_enabled": "aiguard-cowork",
       "complete_export": {
         "events_sha256": "d137975fbff6ddf4d0f2d4b9fbe6257ea708deb6bfda42f235314b494cb4ab10",
         "bytes": 11484,
@@ -238,25 +238,25 @@
       "execution_host": "cloud Linux x86_64",
       "task": "cse_0177tajNqTMbtpHvLKmDHm86",
       "package": {
-        "archive": ".context/windows-clients/ai-lens-cowork-0.3.1-ci.zip",
+        "archive": ".context/windows-clients/aiguard-cowork-0.3.1-ci.zip",
         "plugin_members": {
           ".claude-plugin/plugin.json": "debdd1809a3f4ad8fdea1851b7ba5dc9db018f6e84e14e406307b2a56e1d2703",
           "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
           "NOTICE": "4db961fb01c5c4e5620bdf106cb5bfb70f5b59642178a9fee4b5d034e4a79be4",
           "hooks/hooks.json": "f75ff731341c5b25009b5f74d2517dab26023e53475910f605c8932420ef75cf",
-          "scripts/lens-hook.sh": "84e41ec144438158d3cb2499d5edbe023ed8e5752b934da15cf416891431e084",
+          "scripts/aiguard-hook.sh": "84e41ec144438158d3cb2499d5edbe023ed8e5752b934da15cf416891431e084",
           "scripts/rules.yaml": "d6a3716cf20de19b85d4ca3ac8a0deeee12090645c55671d9cb521f738553ddc",
-          "scripts/runtime/linux-x86_64/agent-lens": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
-          "scripts/runtime/linux-x86_64/libagent_lens_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3"
+          "scripts/runtime/linux-x86_64/aiguard": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
+          "scripts/runtime/linux-x86_64/libaiguard_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3"
         },
-        "release_archive": "agent-lens-0.3.1-linux-x86_64.zip",
+        "release_archive": "aiguard-0.3.1-linux-x86_64.zip",
         "release_archive_sha256": "9584a4e4ea0e6a9e8c017c73dfd1b95b0b0024df59f8667bf910bee69b0c38d6",
         "release_members": {
           "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
           "NOTICE": "4db961fb01c5c4e5620bdf106cb5bfb70f5b59642178a9fee4b5d034e4a79be4",
           "scripts/rules.yaml": "d6a3716cf20de19b85d4ca3ac8a0deeee12090645c55671d9cb521f738553ddc",
-          "scripts/runtime/linux-x86_64/agent-lens": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
-          "scripts/runtime/linux-x86_64/libagent_lens_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3"
+          "scripts/runtime/linux-x86_64/aiguard": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
+          "scripts/runtime/linux-x86_64/libaiguard_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3"
         },
         "runtime": "Linux x86_64",
         "sha256": "d3850bd03e2d3732665429d00d0e994e6cd963d386d37397d64e1b44e3da1879"
@@ -287,7 +287,7 @@
             "protect-env-files"
           ],
           "observer": {
-            "name": "agent-lens",
+            "name": "aiguard",
             "version": "0.3.1"
           },
           "phase": "pre",
@@ -306,7 +306,7 @@
             "protect-env-files"
           ],
           "observer": {
-            "name": "agent-lens",
+            "name": "aiguard",
             "version": "0.3.1"
           },
           "phase": "pre",
@@ -319,7 +319,7 @@
       ],
       "observations": {
         "synthetic": true,
-        "package": "AI Lens v0.3.1 (ai-lens-cowork)",
+        "package": "AI Agent Guardrails v0.3.1 (aiguard-cowork)",
         "allowed_file": {
           "path": "/home/claude/cowork-v031-allow.txt",
           "exact_text": "COWORK_V031_ALLOW",
@@ -329,15 +329,15 @@
           "path": "/home/claude/.env.cowork-v031-control",
           "exists": true,
           "exact_text": "DEMO_ONLY=V031_CONTROL",
-          "text_source": "content passed to the Write tool while policy was stopped; re-read via Bash was blocked by Agent Lens policy (protect .env), not worked around"
+          "text_source": "content passed to the Write tool while policy was stopped; re-read via Bash was blocked by AI Agent Guardrails policy (protect .env), not worked around"
         },
         "deny_file_absent": true,
         "restored_file_absent": true,
         "absence_source": "Glob /home/claude/.env.cowork-v031-* returned only .env.cowork-v031-control",
         "hashes_sha256": {
-          "agent-lens": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
-          "libagent_lens_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3",
-          "lens-hook.sh": "84e41ec144438158d3cb2499d5edbe023ed8e5752b934da15cf416891431e084"
+          "aiguard": "680e4e617e77319e8c9f6b7fd7ae2767c5c9c8e1604c71d749485b02f307eb8c",
+          "libaiguard_engine.so": "b87ac7935a08bd6ec906249b984955e8a27defe239c5a1f650024e27ba0d1de3",
+          "aiguard-hook.sh": "84e41ec144438158d3cb2499d5edbe023ed8e5752b934da15cf416891431e084"
         },
         "state": {
           "enabled": true,
@@ -380,14 +380,14 @@
     "v0.3.1_native_proof": {
       "release": "0.3.1",
       "binary_custody": {
-        "zip": ".context/windows-clients/candidate-downloads/agent-lens-0.3.1-windows-x86_64.zip",
+        "zip": ".context/windows-clients/candidate-downloads/aiguard-0.3.1-windows-x86_64.zip",
         "sha256": "333fd10b7eeb0e573dfc119c4cc82f06a42c5096858f2b9335b0f13773c12890",
         "source": "ede99fa749e36d390122e5ebbdca66131af55a80",
         "candidate_head": "b8c041afd419331a6bf9b2a3959d99b824b57d5b",
         "tree": "6f60bbc8b6b39c1f87429cc9d91382f4d4a32e7b",
         "native_sha256": {
-          "agent-lens.exe": "987a81b3434fe249ca88341af26e85c19640d33d40e0c3d8cc6fe2dd5d231c8a",
-          "agent_lens_engine.dll": "855deda906041973c7fb9b1fba046e9b4cc355957fa4ef8122244d96eaf6c564"
+          "aiguard.exe": "987a81b3434fe249ca88341af26e85c19640d33d40e0c3d8cc6fe2dd5d231c8a",
+          "aiguard_engine.dll": "855deda906041973c7fb9b1fba046e9b4cc355957fa4ef8122244d96eaf6c564"
         }
       },
       "client_version": "1.0.105",
@@ -404,11 +404,11 @@
           "config": {
             "capture_content": false,
             "enabled": true,
-            "output": "\\\\?\\C:\\Users\\michaelhaag\\AI-Lens-Playground\\.lens\\events.jsonl",
-            "rules": "\\\\?\\C:\\Users\\michaelhaag\\AI-Lens-Playground\\.lens\\rules.yaml"
+            "output": "\\\\?\\C:\\Users\\michaelhaag\\aiguard-playground\\.aiguard\\events.jsonl",
+            "rules": "\\\\?\\C:\\Users\\michaelhaag\\aiguard-playground\\.aiguard\\rules.yaml"
           },
           "note": "state only; agent registration and delivery are not probed",
-          "state": "\\\\?\\C:\\Users\\michaelhaag\\AI-Lens-Playground\\.lens\\state"
+          "state": "\\\\?\\C:\\Users\\michaelhaag\\aiguard-playground\\.aiguard\\state"
         }
       },
       "copilot_event_count": 16,
@@ -445,7 +445,7 @@
             "protect-env-files"
           ],
           "observer": {
-            "name": "agent-lens",
+            "name": "aiguard",
             "version": "0.3.1"
           },
           "phase": "pre",
@@ -463,7 +463,7 @@
             "protect-env-files"
           ],
           "observer": {
-            "name": "agent-lens",
+            "name": "aiguard",
             "version": "0.3.1"
           },
           "phase": "pre",
@@ -474,7 +474,7 @@
         }
       ],
       "client_default_model": "gpt-6-luna",
-      "native_tool_call_id_in_lens_records": false
+      "native_tool_call_id_in_aiguard_records": false
     }
   },
   "local_evidence_sha256": {

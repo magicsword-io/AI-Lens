@@ -55,10 +55,12 @@ jobs:
           cargo build --locked --workspace --release
       - name: Exercise the executable and dynamic library
         run: python scripts/e2e.py
+      - name: Exercise init and uninstall against a throwaway home folder (no real client settings)
+        run: python scripts/init_smoke.py --binary target/release/aiguard${{ runner.os == 'Windows' && '.exe' || '' }}
       - name: Exercise Cursor and Copilot native hook protocols and generated launchers
-        run: python scripts/native_hooks_smoke.py --binary target/release/agent-lens${{ runner.os == 'Windows' && '.exe' || '' }} --report native-hooks-results.json
+        run: python scripts/native_hooks_smoke.py --binary target/release/aiguard${{ runner.os == 'Windows' && '.exe' || '' }} --report native-hooks-results.json
       - name: Exercise telemetry imports, OTLP HTTP, and checkpoint recovery (no credentials)
-        run: python scripts/telemetry_smoke.py --binary target/release/agent-lens${{ runner.os == 'Windows' && '.exe' || '' }} --report telemetry-results.json
+        run: python scripts/telemetry_smoke.py --binary target/release/aiguard${{ runner.os == 'Windows' && '.exe' || '' }} --report telemetry-results.json
       - name: Replay every shipped rule with matches, near misses, and post events
         run: python scripts/rules_smoke.py --report rule-results.json
       - name: Verify rule coverage and near-miss checks reject deliberate mutations
@@ -85,15 +87,15 @@ jobs:
       - name: Install pinned Gemini hook runtime for credential-free integration
         run: npm install --prefix .context/gemini-native --ignore-scripts --no-package-lock --save-exact @google/gemini-cli-core@0.66.0
       - name: Exercise Gemini's native hook system and real file tool (no model or credentials)
-        run: node scripts/gemini_native_smoke.mjs --binary target/release/agent-lens${{ runner.os == 'Windows' && '.exe' || '' }} > gemini-native-results.json
+        run: node scripts/gemini_native_smoke.mjs --binary target/release/aiguard${{ runner.os == 'Windows' && '.exe' || '' }} > gemini-native-results.json
       - name: Verify the Gemini oracle rejects a disabled policy
         run: |
           python - <<'PYTEST'
           import os, subprocess
-          binary = 'target/release/agent-lens' + ('.exe' if os.name == 'nt' else '')
+          binary = 'target/release/aiguard' + ('.exe' if os.name == 'nt' else '')
           result = subprocess.run(['node', 'scripts/gemini_native_smoke.mjs', '--binary', binary, '--disable-policy'], capture_output=True, text=True, timeout=150)
           assert result.returncode != 0, 'disabled policy incorrectly passed native tool oracle'
-          assert 'native vendor execution reports Agent Lens policy denial' in result.stderr, result.stderr
+          assert 'native vendor execution reports AI Agent Guardrails policy denial' in result.stderr, result.stderr
           print('PASS disabled policy fails the native Gemini side-effect oracle')
           PYTEST
       - name: Install pinned Copilot CLI and SDK for offline native tool integration
@@ -102,11 +104,11 @@ jobs:
       - name: Exercise Copilot config hooks and real file tool inside an isolated network namespace
         if: runner.os == 'Linux'
         run: |
-          sudo env "PATH=$PATH" "$(command -v python)" scripts/copilot_native_offline.py --binary target/release/agent-lens > copilot-native-results.json
+          sudo env "PATH=$PATH" "$(command -v python)" scripts/copilot_native_offline.py --binary target/release/aiguard > copilot-native-results.json
           python - <<'PYTEST'
           import json, os, subprocess, sys
           result = subprocess.run(['sudo', 'env', 'PATH=' + os.environ['PATH'], sys.executable,
-                                   'scripts/copilot_native_offline.py', '--binary', 'target/release/agent-lens',
+                                   'scripts/copilot_native_offline.py', '--binary', 'target/release/aiguard',
                                    '--disable-policy'], capture_output=True, text=True, timeout=150)
           assert result.returncode == 1, 'disabled policy incorrectly passed native Copilot oracle'
           report = json.loads(result.stdout)
@@ -122,7 +124,7 @@ jobs:
       - name: Upload ZIP and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: agent-lens-${{ matrix.platform }}
+          name: aiguard-${{ matrix.platform }}
           path: |
             dist/*.zip
             dist/SHA256SUMS

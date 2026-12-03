@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the pinned Copilot/Agent Lens native harness in a loopback-only namespace.
+"""Run the pinned Copilot/AI Agent Guardrails native harness in a loopback-only namespace.
 
 Linux requires unshare/CAP_SYS_ADMIN (or a runner configured to permit unshare).
 No credentials, user HOME replacement, provider account, build or install occurs.
@@ -32,9 +32,9 @@ def main():
         return fail('Linux network namespaces required')
     # Preserve only tool discovery. Resolve explicit binary override before dropping env.
     env = {'PATH': os.environ.get('PATH', '/usr/local/bin:/usr/bin:/bin')}
-    if 'AGENT_LENS_BIN' in os.environ and '--binary' not in forwarded and not any(
+    if 'AIGUARD_BIN' in os.environ and '--binary' not in forwarded and not any(
             arg.startswith('--binary=') for arg in forwarded):
-        forwarded += ['--binary', str(Path(os.environ['AGENT_LENS_BIN']).resolve())]
+        forwarded += ['--binary', str(Path(os.environ['AIGUARD_BIN']).resolve())]
     # Forward path options relative to the caller, not the repository cwd.
     for index, value in enumerate(forwarded):
         for option in ('--binary', '--cli', '--sdk', '--report'):

@@ -7,8 +7,8 @@
  * npm install --prefix .context/copilot-native/sdk --ignore-scripts --no-package-lock \
  *   --no-audit --no-fund --save-exact @github/copilot@1.0.105 @github/copilot-sdk@1.0.28
  * python3 scripts/copilot_native_offline.py --report .context/copilot-native/result.json
- * Requires an existing Agent Lens binary and adjacent engine library; does not build.
- * --binary PATH / AGENT_LENS_BIN selects an extracted package; --disable-policy
+ * Requires an existing AI Agent Guardrails binary and adjacent engine library; does not build.
+ * --binary PATH / AIGUARD_BIN selects an extracted package; --disable-policy
  * is an oracle mutation and MUST fail the blocked-file assertion.
  *
  * Linux only: refuses any network interface except loopback. The Python wrapper
@@ -32,7 +32,7 @@ const CLI_VERSION = '1.0.105', SDK_VERSION = '1.0.28';
 const EVENTS = ['sessionStart', 'sessionEnd', 'preToolUse', 'postToolUse', 'postToolUseFailure',
   'errorOccurred', 'userPromptSubmitted', 'agentStop', 'subagentStart', 'subagentStop', 'preCompact', 'notification'];
 const { values } = parseArgs({ options: {
-  binary: { type: 'string', default: process.env.AGENT_LENS_BIN || path.join(ROOT, 'target/debug/agent-lens') },
+  binary: { type: 'string', default: process.env.AIGUARD_BIN || path.join(ROOT, 'target/debug/aiguard') },
   sdk: { type: 'string', default: path.join(ROOT, '.context/copilot-native/sdk/node_modules/@github/copilot-sdk') },
   cli: { type: 'string' },
   report: { type: 'string' },
@@ -89,14 +89,14 @@ try {
     path.join(ROOT, '.context/copilot-native/package/package/copilot')];
   const cli = values.cli || cliCandidates.find(existsSync);
   check('vendor executable exists', Boolean(cli && existsSync(cli)));
-  base = realpathSync(mkdtempSync(path.join(tmpdir(), "agent lens copilot 'quote' ")));
+  base = realpathSync(mkdtempSync(path.join(tmpdir(), "ai guard copilot 'quote' ")));
   const install = path.join(base, 'install');
-  state = path.join(base, 'lens-state');
+  state = path.join(base, 'aiguard-state');
   mkdirSync(install);
-  binary = path.join(install, 'agent-lens');
-  library = path.join(install, 'libagent_lens_engine.so');
+  binary = path.join(install, 'aiguard');
+  library = path.join(install, 'libaiguard_engine.so');
   copyFileSync(values.binary, binary);
-  copyFileSync(path.join(path.dirname(values.binary), 'libagent_lens_engine.so'), library);
+  copyFileSync(path.join(path.dirname(values.binary), 'libaiguard_engine.so'), library);
   report.binary_sha256 = digest(binary);
   report.library_sha256 = digest(library);
   report.vendor_cli_sha256 = digest(cli);
@@ -129,7 +129,7 @@ try {
     const work = path.join(base, name), vendorState = path.join(base, `${name}-vendor-state`);
     mkdirSync(path.join(work, '.github/hooks'), { recursive: true });
     mkdirSync(vendorState);
-    writeFileSync(path.join(work, '.github/hooks/lens.json'), JSON.stringify(config));
+    writeFileSync(path.join(work, '.github/hooks/aiguard.json'), JSON.stringify(config));
     const target = path.join(work, filename);
     let requests = 0, providerError = false, policyDenialSeen = false, failureDenialSeen = false;
     const server = http.createServer(async (request, response) => {
@@ -146,8 +146,8 @@ try {
         if (requests === 2) {
           // Keep only fixed-string booleans. No request, session or transcript in report.
           const toolResults = input.messages.filter(item => item.role === 'tool').map(item => JSON.stringify(item.content)).join('\n');
-          policyDenialSeen = toolResults.includes('Blocked by Agent Lens policy');
-          failureDenialSeen = toolResults.includes('Agent Lens failed to evaluate or record this action. Check local diagnostics.');
+          policyDenialSeen = toolResults.includes('Blocked by AI Agent Guardrails policy');
+          failureDenialSeen = toolResults.includes('AI Agent Guardrails failed to evaluate or record this action. Check local diagnostics.');
         }
         const message = requests === 1 ? { role: 'assistant', content: null, tool_calls: [{
           id: 'synthetic-create', type: 'function', function: { name: 'create',

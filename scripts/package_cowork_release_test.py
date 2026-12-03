@@ -15,7 +15,7 @@ import release_artifacts
 
 class CoworkReleaseTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="lens-cowork-release-test-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aiguard-cowork-release-test-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.inputs = self.root / "input"
@@ -24,10 +24,10 @@ class CoworkReleaseTests(unittest.TestCase):
         self.source = cowork.current_source()
         self.tag = "v0.3.1"
         for platform, arch in release_artifacts.PLATFORMS.items():
-            directory = self.inputs / f"agent-lens-{platform}"
+            directory = self.inputs / f"aiguard-{platform}"
             dist = directory / "dist"
             dist.mkdir(parents=True)
-            name = f"agent-lens-{self.tag[1:]}-{platform}-{arch}.zip"
+            name = f"aiguard-{self.tag[1:]}-{platform}-{arch}.zip"
             archive = dist / name
             with zipfile.ZipFile(archive, "w") as bundle:
                 if platform == "linux":
@@ -52,7 +52,7 @@ class CoworkReleaseTests(unittest.TestCase):
         return cowork.prepare(self.assets, self.tag, self.source)
 
     def assert_no_plugin(self):
-        self.assertFalse((self.assets / "ai-lens-cowork-0.3.1.zip").exists())
+        self.assertFalse((self.assets / "aiguard-cowork-0.3.1.zip").exists())
         self.assertFalse((self.assets / "cowork-plugin-provenance.json").exists())
         self.assertEqual((self.assets / "SHA256SUMS").read_bytes(), self.original_manifest)
 
@@ -73,7 +73,7 @@ class CoworkReleaseTests(unittest.TestCase):
             self.assertEqual(set(report["members_sha256"]), set(bundle.namelist()))
             for member, digest in report["members_sha256"].items():
                 self.assertEqual(hashlib.sha256(bundle.read(member)).hexdigest(), digest)
-            self.assertEqual(report["launcher_sha256"], report["members_sha256"]["scripts/lens-hook.sh"])
+            self.assertEqual(report["launcher_sha256"], report["members_sha256"]["scripts/aiguard-hook.sh"])
             self.assertEqual(json.loads(bundle.read(".claude-plugin/plugin.json"))["version"], "0.3.1")
         for name, digest in report["helper_sha256"].items():
             self.assertEqual(digest, release_artifacts.sha256(release_artifacts.ROOT / name))
@@ -99,7 +99,7 @@ class CoworkReleaseTests(unittest.TestCase):
                 (self.assets / "SHA256SUMS").write_text(content)
                 with self.assertRaises(ValueError):
                     self.run_prepare()
-                self.assertFalse((self.assets / "ai-lens-cowork-0.3.1.zip").exists())
+                self.assertFalse((self.assets / "aiguard-cowork-0.3.1.zip").exists())
         (self.assets / "SHA256SUMS").write_bytes(self.original_manifest)
 
     def test_source_and_platform_provenance_mismatch(self):

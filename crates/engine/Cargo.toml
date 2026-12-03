@@ -1,12 +1,12 @@
 [package]
-name = "agent-lens-engine"
+name = "aiguard-engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [lib]
-name = "agent_lens_engine"
+name = "aiguard_engine"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]

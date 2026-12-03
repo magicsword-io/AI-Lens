@@ -61,7 +61,7 @@ This is a shipped example rule. Selectors in one rule combine with AND. A block 
 - Source: examples/rules/default.yaml
 - Description: Harmless sentinel for synthetic block demonstrations.
 - Agents: no agent selector; other selectors still have to match
-- Content pattern: AGENT_LENS_BLOCK_DEMO
+- Content pattern: AIGUARD_BLOCK_DEMO
 
 This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
 
@@ -357,10 +357,10 @@ This is a shipped example rule. Selectors in one rule combine with AND. A block 
 - Pack: Configuration integrity (`agent-config-integrity`)
 - Page: https://aiagentguardrails.io/rules/integrity-policy-write/
 - Source: examples/rules/agent-config-integrity.yaml
-- Description: Block direct writes to default Lens state and illustrated policy paths.
+- Description: Block direct writes to default aiguard state and illustrated policy paths.
 - Agents: no agent selector; other selectors still have to match
 - Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
-- Path pattern: (?i)(^|/)(\.agent-lens/(config\.json|control\.lock)|examples/rules/[^/]+\.ya?ml|agent-lens(-rules|-policy)?\.ya?ml)$
+- Path pattern: (?i)(^|/)(\.aiguard/(config\.json|control\.lock)|examples/rules/[^/]+\.ya?ml|aiguard(-rules|-policy)?\.ya?ml)$
 
 This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
 
@@ -372,10 +372,10 @@ This is a shipped example rule. Selectors in one rule combine with AND. A block 
 - Pack: Configuration integrity (`agent-config-integrity`)
 - Page: https://aiagentguardrails.io/rules/integrity-engine-binary-write/
 - Source: examples/rules/agent-config-integrity.yaml
-- Description: Block direct writes to the named Lens executable and engine library.
+- Description: Block direct writes to the named aiguard executable and engine library.
 - Agents: no agent selector; other selectors still have to match
 - Tool pattern: (?i)^(write|edit|multiedit|write_file|edit_file|replace|apply_patch|patch|create|str_replace_editor)$
-- Path pattern: (?i)(^|/)(agent-lens(\.exe)?|agent_lens_engine\.dll|libagent_lens_engine\.(so|dylib))$
+- Path pattern: (?i)(^|/)(aiguard(\.exe)?|aiguard_engine\.dll|libaiguard_engine\.(so|dylib))$
 
 This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
 
@@ -387,10 +387,10 @@ This is a shipped example rule. Selectors in one rule combine with AND. A block 
 - Pack: Configuration integrity (`agent-config-integrity`)
 - Page: https://aiagentguardrails.io/rules/integrity-shell-config-references/
 - Source: examples/rules/agent-config-integrity.yaml
-- Description: Audit literal agent settings, instruction, and Lens policy shell references.
+- Description: Audit literal agent settings, instruction, and aiguard policy shell references.
 - Agents: no agent selector; other selectors still have to match
 - Tool pattern: (?i)^(bash|powershell|shell|terminal|exec_command|shell_command|run_command|run_shell_command)$
-- Content pattern: (?i)(^|[^A-Za-z0-9_])(\.claude[/\\](settings(\.local)?\.json|hooks[/\\])|\.codex[/\\](config\.toml|hooks(\.json|[/\\]))|\.gemini[/\\](settings\.json|hooks[/\\])|\.cursor[/\\]hooks\.json|\.github[/\\]hooks[/\\]|\.copilot[/\\](config\.json|hooks[/\\])|\.hermes[/\\](config\.ya?ml|hooks[/\\]|plugins[/\\])|AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.agent-lens[/\\](config\.json|control\.lock)|examples[/\\]rules[/\\]|agent-lens(-rules|-policy)?\.ya?ml)
+- Content pattern: (?i)(^|[^A-Za-z0-9_])(\.claude[/\\](settings(\.local)?\.json|hooks[/\\])|\.codex[/\\](config\.toml|hooks(\.json|[/\\]))|\.gemini[/\\](settings\.json|hooks[/\\])|\.cursor[/\\]hooks\.json|\.github[/\\]hooks[/\\]|\.copilot[/\\](config\.json|hooks[/\\])|\.hermes[/\\](config\.ya?ml|hooks[/\\]|plugins[/\\])|AGENTS(\.override)?\.md|CLAUDE\.md|GEMINI\.md|SOUL\.md|\.aiguard[/\\](config\.json|control\.lock)|examples[/\\]rules[/\\]|aiguard(-rules|-policy)?\.ya?ml)
 
 This is a shipped example rule. Selectors in one rule combine with AND. A block asks a supported pre-tool hook to deny the call only when the client invokes the hook and honors the response. It is not an OS sandbox, and it does not undo a completed action.
 
@@ -651,7 +651,7 @@ Claude Code runtime; authorized client use and shell, user, or managed telemetry
 
 OTLP import or local HTTP listener.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -665,7 +665,7 @@ Cowork runtime; a Team or Enterprise admin configures its own destination.
 
 OTLP import or an HTTP listener behind a reachable collector.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -679,7 +679,7 @@ Codex runtime; authorized client use and user or managed [otel] configuration.
 
 OTLP import or local HTTP listener.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -693,7 +693,7 @@ Cursor server-side runtime export; Enterprise team admin.
 
 OTLP import or an HTTP listener behind a public HTTPS collector.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -707,7 +707,7 @@ Supported Copilot client runtime; local config or an enterprise-managed telemetr
 
 OTLP import or local HTTP listener.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -721,7 +721,7 @@ Cursor account and team changes; Enterprise and team Admin API access.
 
 Provider JSON or JSONL import, and a bounded API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -735,7 +735,7 @@ GitHub Copilot audit category; Business or Enterprise entitlement and audit-read
 
 Provider JSON or JSONL import, and a bounded API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -749,7 +749,7 @@ Anthropic Activity Feed; an enabled Compliance API and read:compliance_activitie
 
 Provider JSON or JSONL import, and a bounded API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -763,7 +763,7 @@ OpenAI API Platform user and configuration activity; an organization Admin API k
 
 Provider JSON or JSONL import, and a bounded API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -777,7 +777,7 @@ Gemini usage in Workspace applications; a supported Workspace edition and author
 
 Provider JSON or JSONL import, and a bounded API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.
 
 ---
 
@@ -791,4 +791,4 @@ GitHub streamed request and response records; eligible enterprise session-stream
 
 Provider JSON or JSONL import. There is no session-content API poll.
 
-Telemetry records use schema agent-lens.telemetry.v1. They do not run block rules and do not prove that a hook fired.
+Telemetry records use schema aiguard.telemetry.v1. They do not run block rules and do not prove that a hook fired.

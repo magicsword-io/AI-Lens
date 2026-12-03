@@ -6,11 +6,10 @@
 export const DEFAULT_SITE_URL = "https://aiagentguardrails.io";
 
 export const PRODUCT_NAME = "AI Agent Guardrails";
-export const FORMER_NAME = "AI Lens";
 export const ORGANIZATION_NAME = "MagicSword";
 /** Apex magicsword.io permanently redirects here. */
 export const ORGANIZATION_URL = "https://www.magicsword.io/";
-export const REPOSITORY_URL = "https://github.com/magicsword-io/AI-Lens";
+export const REPOSITORY_URL = "https://github.com/magicsword-io/ai-agent-guardrails";
 export const ORGANIZATION_SAME_AS = [
   "https://github.com/magicsword-io",
   REPOSITORY_URL,

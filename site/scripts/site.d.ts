@@ -1,6 +1,5 @@
 export const DEFAULT_SITE_URL: string;
 export const PRODUCT_NAME: string;
-export const FORMER_NAME: string;
 export const ORGANIZATION_NAME: string;
 export const ORGANIZATION_URL: string;
 export const REPOSITORY_URL: string;

@@ -101,8 +101,10 @@ const description = `${adapter.name} (${adapter.id}) cooperative hook adapter. P
         ))}
       </ul>
       <p>
-        <code>agent-lens config --agent {adapter.id}</code> prints configuration for review.
-        It does not edit client settings. See the <a href={source("docs/agents.md")}>adapter guide</a>
+        {["claude", "codex", "gemini", "cursor", "copilot"].includes(adapter.id)
+          ? <><code>aiguard init --agent {adapter.id}</code> sets it up in one step: it shows the plan, backs up the settings file, and keeps your other hooks. To review every line instead, <code>aiguard config --agent {adapter.id}</code> prints the configuration without editing anything.</>
+          : <><code>aiguard config --agent {adapter.id}</code> prints configuration for review; <code>aiguard init</code> does not edit this client's settings.</>}
+        See the <a href={source("docs/agents.md")}>adapter guide</a>
         {adapter.id === "claude" && <> and <a href={href("guides/claude-code-hooks/")}>Claude Code hooks security</a></>}.
       </p>
     </div>

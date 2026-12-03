@@ -4,7 +4,7 @@ A rules file is YAML with `version: 1` and a `rules` list. Start with
 [the example policy](../examples/rules/default.yaml), then validate your changes:
 
 ```sh
-agent-lens rules-check --rules examples/rules/default.yaml
+aiguard rules-check --rules examples/rules/default.yaml
 ```
 
 `rules-check` returns `valid` and the `rule_ids` read by the actual YAML parser,
@@ -120,7 +120,7 @@ For an educational content rule:
 version: 1
 rules:
   - id: demo-marker
-    content_pattern: 'AGENT_LENS_BLOCK_DEMO'
+    content_pattern: 'AIGUARD_BLOCK_DEMO'
     action: block
 ```
 

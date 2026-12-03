@@ -1,12 +1,69 @@
 # Agent hook adapters
 
-AI Agent Guardrails v0.3.1 and the current source have seven native adapter IDs:
-`claude`, `codex`, `hermes`, `gemini`, `cursor`, `copilot`, and `cowork`.
-AI Agent Guardrails prints configuration for review with `config --agent ID`.
-Merge the resulting `hooks` entries into your existing configuration yourself.
-The command does not edit agent files, enable hooks, approve trust, or start an
-agent. Preserve existing entries when merging. Restart/reload the agent as its
-own documentation requires.
+AI Agent Guardrails has seven native adapter IDs: `claude`, `codex`, `hermes`, `gemini`,
+`cursor`, `copilot`, and `cowork`.
+
+## Easiest: `aiguard init`
+
+```sh
+aiguard init                  # every detected client; shows a plan and asks first
+aiguard init --agent claude   # just one (repeat or comma-separate for several)
+aiguard init --dry-run        # preview only; writes nothing
+aiguard uninstall             # remove aiguard's hooks and turn collection off
+```
+
+`init` edits the settings of Claude Code, Codex, Gemini CLI, Cursor and Copilot CLI.
+It is built and CI-checked for Windows, macOS and Linux against throwaway home
+folders; whether each client then loads the hooks is not verified on every OS (see
+[verification](verification.md)). It copies the executable and engine to
+`~/.aiguard/bin`, writes the default rules to `~/.aiguard/rules.yaml`
+(never overwriting your edits), and turns collection on with the log at
+`~/.aiguard/events.jsonl`. Then it merges the hooks into the client's settings:
+
+| Client | File `init` edits |
+| --- | --- |
+| Claude Code | `~/.claude/settings.json` |
+| Codex | `~/.codex/hooks.json` |
+| Gemini CLI | `~/.gemini/settings.json` |
+| Cursor | `~/.cursor/hooks.json` |
+| Copilot CLI | `~/.copilot/hooks/aiguard.json` (a aiguard-named file in Copilot's hooks folder; `COPILOT_HOME` is honored) |
+
+Safety rules: only entries whose command is the `aiguard` executable running
+`hook --agent <client>` are ever replaced or removed; your other settings and
+hooks stay. Running `init` again makes no changes to settings files. Every changed
+file is backed up beside the original as `*.aiguard-<timestamp>.bak` (earlier
+backups are never overwritten) and written atomically. A settings file that is not
+plain JSON (for example, one with comments) is never rewritten: `init` then stops
+before changing anything, and you can skip that client with `--agent` or merge by
+hand. `uninstall` skips such a file, removes the rest, and leaves collection on.
+An edited file is re-written as standard JSON, so key order, indentation and a
+byte-order mark may change; the backup keeps the original. `init` never approves
+trust prompts, so you still restart the client and approve its hooks.
+
+`init` uses the default client folders (only Copilot's `COPILOT_HOME` is honored).
+If you moved a client's configuration folder, or want a project-level settings
+file, use [manual setup](manual-setup.md). The global `--state` option is not used
+by `init`; it keeps its state in `~/.aiguard/state`. `--home DIR` treats DIR as
+the home folder, which is useful for trying `init` on a copy.
+
+`uninstall` removes aiguard's hooks from the clients above and, when run without
+`--agent`, turns collection off. It does not touch hooks you added by hand (Hermes,
+Cowork, project files); those stay inert while collection is off. Your events and
+rules are kept; delete only `events.jsonl` and `rules.yaml` if you want them gone,
+and leave `bin/` and `state/` in place while any aiguard hook remains, because a
+hook whose executable is missing can deny tool calls.
+
+Hermes (YAML) and Cowork (a plugin) are not edited by `init`; follow their
+sections below. `init` cannot confirm that a client actually calls the hook, so
+test an allowed action and a harmless blocked one.
+
+## By hand
+
+To review everything before it is applied, use `config --agent ID` to print the
+hooks, then merge the `hooks` entries into your configuration yourself (see
+[manual setup](manual-setup.md)). `config` does not edit agent files, enable hooks,
+approve trust, or start an agent. Preserve existing entries when merging.
+Restart/reload the agent as its own documentation requires.
 
 Each configured event invokes the absolute AI Agent Guardrails executable and state path
 with `hook --agent AGENT --event EVENT`. The explicit event lets the host emit a
@@ -18,7 +75,7 @@ send one JSON object on stdin; stdout contains only a vendor response object.
 
 A successful policy check normally returns `{}`. Cursor `preToolUse` and the
 observational `subagentStart` instead receive documented `{"permission":"allow"}` responses,
-including when Lens is stopped. These responses continue through the hook while
+including when aiguard is stopped. These responses continue through the hook while
 leaving the agent's own permission checks in control. A policy denial uses the
 vendor's documented response shape.
 Only the preventive events listed below are enforceable in the current source.
@@ -57,8 +114,8 @@ Preventive events:
 
 | Event | Native denial on stdout |
 | --- | --- |
-| `PreToolUse` | `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by Agent Lens policy"}}` |
-| `PermissionRequest` | `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Blocked by Agent Lens policy"}}}` |
+| `PreToolUse` | `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Blocked by AI Agent Guardrails policy"}}` |
+| `PermissionRequest` | `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Blocked by AI Agent Guardrails policy"}}}` |
 
 `PermissionRequest` runs only when the agent requests approval; it is not a
 replacement for `PreToolUse`. AI Agent Guardrails does not auto-approve either event.
@@ -89,7 +146,7 @@ Codex also supports inline hooks in `config.toml`; the generated output uses the
 native JSON form. User, project, managed, and plugin hook sources can all
 contribute matching hooks. Review the exact hook definitions through Codex's
 `/hooks` interface; changed definitions can require a new trust review. AI
-Lens never changes trust settings.
+aiguard never changes trust settings.
 
 Codex uses the same `PreToolUse` and `PermissionRequest` denial JSON shown above.
 Shell and unified exec tools appear as `Bash`; patch edits appear as
@@ -129,11 +186,11 @@ or custom plugin is necessary. JSON objects are valid YAML: merge the generated
 ```yaml
 hooks:
   pre_tool_call:
-    - command: "'/absolute/path/agent-lens' --state '/absolute/state' hook --agent hermes --event pre_tool_call"
+    - command: "'/absolute/path/aiguard' --state '/absolute/state' hook --agent hermes --event pre_tool_call"
       timeout: 10
       fail_closed: true
   post_tool_call:
-    - command: "'/absolute/path/agent-lens' --state '/absolute/state' hook --agent hermes --event post_tool_call"
+    - command: "'/absolute/path/aiguard' --state '/absolute/state' hook --agent hermes --event post_tool_call"
       timeout: 10
 ```
 
@@ -165,7 +222,7 @@ AI Agent Guardrails also accepts documented Python callback `args` when replayin
 payload with an explicit event. It never substitutes `task_id` for `session_id`.
 
 Only `pre_tool_call` is preventive. It runs synchronously before tool dispatch.
-AI Agent Guardrails returns `{"action":"block","message":"Blocked by Agent Lens policy"}`
+AI Agent Guardrails returns `{"action":"block","message":"Blocked by AI Agent Guardrails policy"}`
 to veto execution and `{}` to leave native processing in control. Upstream's
 `_get_pre_tool_call_directive_details` recognizes a block only with a nonempty
 message. The native shell parser translates this JSON into the plugin callback's
@@ -205,19 +262,19 @@ From the extracted package directory, start a state directory and print the
 configuration for review:
 
 ```sh
-./agent-lens --state "$PWD/lens-state" start \
+./aiguard --state "$PWD/aiguard-state" start \
   --output "$PWD/events.jsonl" --rules "$PWD/examples/rules/default.yaml"
-./agent-lens --state "$PWD/lens-state" config --agent gemini
+./aiguard --state "$PWD/aiguard-state" config --agent gemini
 ```
 
 On Windows, use PowerShell:
 
 ```powershell
-$lensState = Join-Path $PWD 'lens-state'
-$lensOutput = Join-Path $PWD 'events.jsonl'
-$lensRules = Join-Path $PWD 'examples\rules\default.yaml'
-.\agent-lens.exe --state $lensState start --output $lensOutput --rules $lensRules
-.\agent-lens.exe --state $lensState config --agent gemini
+$guardState = Join-Path $PWD 'aiguard-state'
+$guardOutput = Join-Path $PWD 'events.jsonl'
+$guardRules = Join-Path $PWD 'examples\rules\default.yaml'
+.\aiguard.exe --state $guardState start --output $guardOutput --rules $guardRules
+.\aiguard.exe --state $guardState config --agent gemini
 ```
 
 Review the printed JSON and merge its `hooks` entries into user
@@ -246,7 +303,7 @@ Open Gemini CLI in the intended workspace and review the definitions through
 `/hooks panel`. Follow its normal project-hook review and any workspace trust
 prompts; changed project hooks may require review again. Native hook enablement,
 permissions, and trust still apply. AI Agent Guardrails does not install Gemini, edit its
-settings, grant trust, or bypass consent. A printed configuration and Lens
+settings, grant trust, or bypass consent. A printed configuration and aiguard
 `status` output do not establish that the client invokes the hooks.
 
 The explicit registry has nine events:
@@ -265,7 +322,7 @@ is not a guarantee that every event will be observed in a live session.
 Only `BeforeTool` is enforceable in AI Agent Guardrails. A matching block rule returns:
 
 ```json
-{"decision":"deny","reason":"Blocked by Agent Lens policy"}
+{"decision":"deny","reason":"Blocked by AI Agent Guardrails policy"}
 ```
 
 A successful check returns `{}` and leaves native permissions in control; it
@@ -331,14 +388,14 @@ The configuration uses a command string, ten-second `timeout`, an explicit
 `--event` for each callback, and `failClosed: true` on `preToolUse`. For Windows
 Desktop use PowerShell command quoting (`--shell powershell`); quoted executable
 paths need the call operator. The tested Windows Desktop 3.27.22 installation used ARM64 Cursor with
-the v0.3.0 x64 Lens package under Windows emulation. This does not establish
+the v0.3.0 x64 aiguard package under Windows emulation. This does not establish
 Windows CLI execution behavior. Review the actual generated command on
 your target platform rather than assuming shell dialects are interchangeable.
 
 Complete normal workspace trust and hook review, then reload/restart the client
 as required for its configuration source. Team/enterprise hooks may load
 separately; the documented “Block until hooks are ready” setting addresses
-startup loading. A printed config or Lens `status` does not establish registration
+startup loading. A printed config or aiguard `status` does not establish registration
 or first-prompt coverage. User home hooks do not automatically propagate to cloud.
 
 The explicit registry has **11 events**:
@@ -355,14 +412,14 @@ object `tool_input`. Cursor supplies `hook_event_name`; `workspaceOpen` can omit
 session identifiers. Normal continuation is `{"permission":"allow"}`; denial is:
 
 ```json
-{"permission":"deny","user_message":"Blocked by Agent Lens policy","agent_message":"Blocked by Agent Lens policy"}
+{"permission":"deny","user_message":"Blocked by AI Agent Guardrails policy","agent_message":"Blocked by AI Agent Guardrails policy"}
 ```
 
 `subagentStart` is deliberately observational but also returns explicit allow;
 other observed events return `{}` without mutation or continuation instructions.
 Dedicated shell/MCP/file gates, Tab events, prompt submission and thought streams
 are excluded to avoid duplicate gates and content-heavy capture. Generic
-`preToolUse` does not enforce `ask`, so Lens does not use it.
+`preToolUse` does not enforce `ask`, so aiguard does not use it.
 
 Cursor documents invalid permission responses/invalid JSON and exit 2 as blocking.
 Crashes, timeouts and other failures normally fail open; generated `failClosed`
@@ -385,7 +442,7 @@ The latter permission files are separate from hook configuration.
 Installed Desktop 3.27.22 on Windows 11 ARM64 build 26200.9168 loaded generated
 PowerShell project hooks. A normal `Write` succeeded; a separate `.env` request
 was blocked at its `Read` precheck by `protect-env-files`, leaving `.env` absent.
-With Lens stopped, a separate `.env.cursor-control-1029` write succeeded.
+With aiguard stopped, a separate `.env.cursor-control-1029` write succeeded.
 Observed events were `workspaceOpen`, `preToolUse`, `postToolUse`,
 `postToolUseFailure`, `afterAgentResponse`, and `stop`. Pre/post rows carried
 native session IDs; no native tool-call ID attribution is claimed. Restoring
@@ -420,7 +477,7 @@ The explicit camelCase registry has **12 events**:
 | lifecycle | `sessionStart`, `sessionEnd`, `errorOccurred`, `agentStop`, `subagentStart`, `subagentStop`, `notification` | Observe only |
 
 The callback does not guarantee an event discriminator; the generated command
-always passes `--event`. Lens accepts native `toolName` and object `toolArgs` or
+always passes `--event`. aiguard accepts native `toolName` and object `toolArgs` or
 one JSON-encoded object string, as shown in the official CLI guide. Malformed
 strings, arrays/scalars and excessive nesting are rejected. PascalCase aliases
 use a different snake_case protocol and are not accepted as equivalent events.
@@ -430,10 +487,10 @@ Only `preToolUse` is preventive. A successful policy check returns `{}` to leave
 native approval in control; denial uses:
 
 ```json
-{"permissionDecision":"deny","permissionDecisionReason":"Blocked by Agent Lens policy"}
+{"permissionDecision":"deny","permissionDecisionReason":"Blocked by AI Agent Guardrails policy"}
 ```
 
-Other registered events return `{}`. Lens does not use stop hooks to force another
+Other registered events return `{}`. aiguard does not use stop hooks to force another
 turn or rewrite results/prompts. `permissionRequest`, `userPromptTransformed`,
 and undocumented events are excluded. Built-in general-purpose subagents can
 omit subagent lifecycle callbacks; detached session-end delivery can be lost.
@@ -443,7 +500,7 @@ there is no documented timeout fail-closed setting. Crashes and nonzero command
 exits deny `preToolUse`, but malformed/contaminated stdout can yield default
 behavior. A host-generated denial only helps if it arrives before the upstream
 timeout. The generated 30-second timeout is not an enforcement guarantee.
-HTTP hook failure behavior is different; Lens generates command hooks.
+HTTP hook failure behavior is different; aiguard generates command hooks.
 
 The v0.3.1 parser accepts Copilot's bounded raw patch string only for exact
 `toolName: "apply_patch"`. It validates the patch structure and evaluates all
@@ -456,7 +513,7 @@ a legitimate raw patch and denied the allowed positive control. The v0.3.1 fix
 passed local parser and executable/library regressions, including a before-fix
 falsifier. Authenticated Windows CLI 1.0.105 ARM64 then passed actual
 `apply_patch` allow, deny, stopped-policy control, and restored-policy denial
-using the v0.3.1 x64 Lens under emulation. Its 16 metadata rows covered six event
+using the v0.3.1 x64 aiguard under emulation. Its 16 metadata rows covered six event
 types; session IDs were present, but native tool-call IDs were not established.
 This does not establish all twelve events or timeout behavior.
 
@@ -536,7 +593,7 @@ are not implemented by this local adapter. Cowork OTel and Compliance feeds
 remain observational regardless of plugin availability.
 
 Installed Desktop 4.29.0 tasks invoked automatic exec and shell callbacks.
-The prototype Lens plugin exported 18 rows covering `SessionStart`, `PreToolUse`,
+The prototype aiguard plugin exported 18 rows covering `SessionStart`, `PreToolUse`,
 `PostToolUse`, and `PostToolUseFailure`: an ordinary `Write` succeeded, an `.env` write was denied before execution,
 a stopped-policy control succeeded, and restoring policy denied another write.
 The exported metadata ledger confirms two blocked Write calls with native session

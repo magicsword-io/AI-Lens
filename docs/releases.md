@@ -1,9 +1,15 @@
 # Native releases
 
-[Download the current release](https://github.com/magicsword-io/AI-Lens/releases/latest)
+[Download the current release](https://github.com/magicsword-io/ai-agent-guardrails/releases/latest)
 or use the [setup guide](https://aiagentguardrails.io/getting-started/).
 ZIPs currently target Windows x64, Linux x64 and macOS Apple Silicon. Other
 architectures require a source build. Packages are unsigned.
+
+## v0.4.0
+
+v0.4.0 renames the project to AI Agent Guardrails (`aiguard`) and adds one-step
+setup with `aiguard init` / `aiguard uninstall`. See the
+[release notes](releases/v0.4.0.md).
 
 ## v0.3.1 patch qualification
 
@@ -24,10 +30,12 @@ the new uploadable Cowork ZIP and separate tagged-build provenance.
    release data and README links.
 2. Review and merge the change into main after native and website checks pass.
 3. Tag that main commit and push the tag: `git tag vX.Y.Z COMMIT`, then
-   `git push https://github.com/magicsword-io/AI-Lens.git vX.Y.Z`.
-4. Once Release succeeds, run `gh workflow run pages.yml --repo magicsword-io/AI-Lens --ref main`.
-   Website publication waits for that version's public ZIPs and checksums, so
-   a version bump never replaces the live site with unavailable download links.
+   `git push https://github.com/magicsword-io/ai-agent-guardrails.git vX.Y.Z`.
+4. Once Release succeeds, deploy the website from `site/` to Vercel
+   (`vercel deploy --prod`, team `d1vious-projects`, project `aiagentguardrails`).
+   Git-triggered Vercel builds run `site/scripts/vercel-ignore.mjs` first and skip
+   publishing until that version's public ZIPs exist, so a version bump never
+   replaces the live site with unavailable download links.
 
 The Release workflow validates the tag/version and main ancestry, then calls the
 same native and website CI used for pull requests. It packages and runs the

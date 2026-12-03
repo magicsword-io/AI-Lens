@@ -8,9 +8,8 @@ import {
   ORGANIZATION_SAME_AS,
   ORGANIZATION_URL,
   PRODUCT_NAME,
-  FORMER_NAME,
 } from "../data/brand";
-import { href, releaseVersion, repository, source } from "../data/project";
+import { href, magicsword, releaseVersion, repository, source } from "../data/project";
 import {
   SHARE_HEIGHT,
   SHARE_IMAGE,
@@ -101,7 +100,6 @@ if (software) {
     isAccessibleForFree: true,
     author: { "@id": orgId },
     publisher: { "@id": orgId },
-    alternateName: FORMER_NAME,
   });
 }
 if (breadcrumbs?.length) {
@@ -190,12 +188,18 @@ const jsonLd = JSON.stringify({
     </a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href={href()} aria-label={`${PRODUCT_NAME} home`}>
-          <span class="brand-wordmark">
-            <span>AI Agent</span>
-            <span>Guardrails</span>
-          </span>
-          <span class="brand-maker">
+        <div class="brand">
+          <a class="brand-home" href={href()} aria-label={`${PRODUCT_NAME} home`}>
+            <span class="brand-wordmark">
+              <span>AI Agent</span>
+              <span>Guardrails</span>
+            </span>
+          </a>
+          <a
+            class="brand-maker"
+            href={magicsword("header-logo")}
+            aria-label="Made by MagicSword (magicsword.io)"
+          >
             <span>by</span>
             <img
               src={href("magicsword-logo.svg")}
@@ -203,8 +207,8 @@ const jsonLd = JSON.stringify({
               width="170"
               height="68"
             />
-          </span>
-        </a>
+          </a>
+        </div>
         <button
           class="menu-toggle"
           type="button"
@@ -226,8 +230,8 @@ const jsonLd = JSON.stringify({
             ))
           }
           <a href={href("getting-started/#downloads")}>Download</a>
-          <a class="nav-source" href={repository}>
-            GitHub <Icon name="external" size={14} />
+          <a class="nav-source" href={repository} aria-label="Source code on GitHub" title="GitHub">
+            <Icon name="github" size={20} />
           </a>
         </nav>
       </div>
@@ -248,8 +252,7 @@ const jsonLd = JSON.stringify({
             Open-source YAML policies and local audit logs for AI coding agents.
           </p>
           <small>
-            Formerly {FORMER_NAME}. The executable remains <code>agent-lens</code>.
-            Apache-2.0.
+            Apache-2.0 · Built by <a href={magicsword("footer")}>MagicSword</a> for defenders.
           </small>
         </div>
         <div class="footer-links">

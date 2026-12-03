@@ -455,8 +455,8 @@ mod tests {
         for agent in ["cursor", "copilot", "cowork"] {
             for path in [
                 "/work/.cursor/hooks.json",
-                "C:\\Users\\demo\\.github\\hooks\\lens.json",
-                "/work/.copilot/hooks/lens.json",
+                "C:\\Users\\demo\\.github\\hooks\\aiguard.json",
+                "/work/.copilot/hooks/aiguard.json",
             ] {
                 for (tool, blocked) in [("Write", true), ("Read", false)] {
                     let (native_tool, payload, name) = if agent == "copilot" {
