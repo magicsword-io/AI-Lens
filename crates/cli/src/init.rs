@@ -894,19 +894,22 @@ mod tests {
 
     #[test]
     fn layout_paths_follow_each_clients_convention() {
+        // "/h" is drive-relative on Windows, so compare paths below the resolved home.
         let layout = Layout::new(Some(Path::new("/h"))).unwrap();
         let tail = |a| {
             layout
                 .settings(a)
                 .unwrap()
+                .strip_prefix(&layout.home)
+                .unwrap()
                 .to_string_lossy()
                 .replace('\\', "/")
         };
-        assert_eq!(tail(Agent::Claude), "/h/.claude/settings.json");
-        assert_eq!(tail(Agent::Codex), "/h/.codex/hooks.json");
-        assert_eq!(tail(Agent::Gemini), "/h/.gemini/settings.json");
-        assert_eq!(tail(Agent::Cursor), "/h/.cursor/hooks.json");
-        assert_eq!(tail(Agent::Copilot), "/h/.copilot/hooks/aiguard.json");
+        assert_eq!(tail(Agent::Claude), ".claude/settings.json");
+        assert_eq!(tail(Agent::Codex), ".codex/hooks.json");
+        assert_eq!(tail(Agent::Gemini), ".gemini/settings.json");
+        assert_eq!(tail(Agent::Cursor), ".cursor/hooks.json");
+        assert_eq!(tail(Agent::Copilot), ".copilot/hooks/aiguard.json");
         assert!(
             layout.settings(Agent::Hermes).is_none() && layout.settings(Agent::Cowork).is_none()
         );
