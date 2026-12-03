@@ -31,11 +31,11 @@ the new uploadable Cowork ZIP and separate tagged-build provenance.
 2. Review and merge the change into main after native and website checks pass.
 3. Tag that main commit and push the tag: `git tag vX.Y.Z COMMIT`, then
    `git push https://github.com/magicsword-io/ai-agent-guardrails.git vX.Y.Z`.
-4. Once Release succeeds, deploy the website from `site/` to Vercel
-   (`vercel deploy --prod`, team `d1vious-projects`, project `aiagentguardrails`).
-   Git-triggered Vercel builds run `site/scripts/vercel-ignore.mjs` first and skip
-   publishing until that version's public ZIPs exist, so a version bump never
-   replaces the live site with unavailable download links.
+4. Once Release succeeds, redeploy the latest production deployment of the
+   Vercel project `aiagentguardrails` (team `d1vious-projects`). Vercel deploys
+   every push to main, but `site/scripts/vercel-ignore.mjs` skips publishing until
+   that version's public ZIPs exist, so the version-bump merge itself is skipped
+   and the live site never links to unavailable downloads.
 
 The Release workflow validates the tag/version and main ancestry, then calls the
 same native and website CI used for pull requests. It packages and runs the

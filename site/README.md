@@ -32,15 +32,19 @@ Generated `dist/`, `.astro/`, and `node_modules/` are ignored.
 ## Hosting
 
 CI checks, builds and tests the site on every pull request. Vercel hosts it:
-team `d1vious-projects`, project `aiagentguardrails`, root directory `site/`.
-`vercel.json` sets the build, trailing slashes, security headers, the
-`llms.txt` headers, and the `www.aiagentguardrails.io` → apex redirect.
+team `d1vious-projects`, project `aiagentguardrails`, connected to this GitHub
+repository with root directory `site/` and Node 24. `vercel.json` sets the build,
+trailing slashes, security headers, the `llms.txt` headers, and the
+`www.aiagentguardrails.io` → apex redirect.
 
-Deploy with `vercel deploy --prod` from this directory after a release is
-published. For Git-triggered builds, `scripts/vercel-ignore.mjs` skips the
-deployment until the version in `src/data/project.ts` has public downloads on
-GitHub, so the site never links to missing ZIPs. Check the main routes on the
-deployment URL before calling it live.
+Deployments are automatic: every pull request gets a preview URL, and every push
+to `main` deploys to production. Before each build, `scripts/vercel-ignore.mjs`
+checks GitHub and skips the deployment while the version in
+`src/data/project.ts` has no public downloads, so the site never links to
+missing ZIPs. That means the merge that bumps the version is skipped; once the
+release is published, redeploy the latest `main` deployment (Vercel dashboard →
+Deployments → Redeploy, or `vercel redeploy <url>` from the repository root).
+Check the main routes before calling it live.
 
 ## Assets
 
