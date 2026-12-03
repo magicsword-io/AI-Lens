@@ -11,3 +11,4 @@ __pycache__/
 
 /native-hooks-results.json
 /copilot-native-results.json
+/.vercel/
