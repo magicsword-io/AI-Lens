@@ -1,0 +1,110 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { href, source } from "../../data/project";
+import { pageTitle } from "../../data/brand";
+import { loadCatalog, rulesForAdapter, type Adapter } from "../../data/catalog";
+
+export function getStaticPaths() {
+  return loadCatalog().adapters.map((adapter) => ({
+    params: { id: adapter.id },
+    props: { adapter },
+  }));
+}
+
+interface Props {
+  adapter: Adapter;
+}
+const { adapter } = Astro.props;
+const related = rulesForAdapter(adapter.id, loadCatalog().rules);
+const preventive = adapter.enforceable.join(", ") || "none";
+const description = `${adapter.name} (${adapter.id}) cooperative hook adapter. Preventive events: ${preventive}. ${adapter.summary}`.slice(0, 160);
+---
+
+<Layout
+  title={pageTitle(`${adapter.name} hooks`)}
+  description={description}
+  headline={`${adapter.name} hooks`}
+  active="agents"
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Agents", path: "agents/" },
+    { name: adapter.name, path: `agents/${adapter.id}/` },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs
+      items={[
+        { name: "Home", path: "" },
+        { name: "Agents", path: "agents/" },
+        { name: adapter.name, path: `agents/${adapter.id}/` },
+      ]}
+    />
+    <header class="page-intro">
+      <p class="eyebrow">ADAPTER / {adapter.id}</p>
+      <h1>{adapter.name} hooks</h1>
+      <p>{adapter.summary}</p>
+    </header>
+    <div class="entry-body">
+      <dl class="meta-list">
+        <div>
+          <dt>Adapter ID</dt>
+          <dd><code>{adapter.id}</code></dd>
+        </div>
+        <div>
+          <dt>Preventive events</dt>
+          <dd>{preventive}</dd>
+        </div>
+        <div>
+          <dt>Registered events</dt>
+          <dd>{adapter.events.length}</dd>
+        </div>
+      </dl>
+      <h2>Registered events</h2>
+      <p>
+        The engine accepts these event names for <code>{adapter.id}</code>.
+        A name in this list is not proof that your installed client emits it or honors a denial.
+        Other matches are recorded as <code>would_block</code> and do not undo a completed action.
+      </p>
+      <table class="event-table">
+        <caption>Events parsed from the {adapter.id} registry</caption>
+        <thead>
+          <tr>
+            <th scope="col">Event</th>
+            <th scope="col">Phase</th>
+            <th scope="col">Can request denial</th>
+          </tr>
+        </thead>
+        <tbody>
+          {adapter.events.map((event) => (
+            <tr>
+              <th scope="row"><code>{event.name}</code></th>
+              <td>{event.phase}</td>
+              <td>{event.enforceable ? "Yes" : "No"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>Shipped rules that can match</h2>
+      <p>
+        A shipped rule is listed here when its <code>agents</code> selector includes <code>{adapter.id}</code> or the rule sets no agent list.
+        Tool, path, content, and event selectors still have to match. This is not a list of actions the client will block.
+      </p>
+      <ul class="rule-id-list">
+        {related.map((rule) => (
+          <li>
+            <a href={href(`rules/${rule.id}/`)}><code>{rule.id}</code></a>
+            {" "}
+            {rule.action}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <code>agent-lens config --agent {adapter.id}</code> prints configuration for review.
+        It does not edit client settings. See the <a href={source("docs/agents.md")}>adapter guide</a>
+        {adapter.id === "claude" && <> and <a href={href("guides/claude-code-hooks/")}>Claude Code hooks security</a></>}.
+      </p>
+    </div>
+  </div>
+</Layout>

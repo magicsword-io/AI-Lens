@@ -89,7 +89,7 @@ backslashes literal, so `path_pattern: '\.env$'` matches a literal period.
 Windows path separators are normalized to `/` and `.`/`..` components are
 collapsed lexically for path matching. Patterns
 are case-sensitive unless they opt into `(?i)`. This is textual matching:
-AI Lens does not resolve symlinks, prove filesystem identity, expand shell
+AI Agent Guardrails does not resolve symlinks, prove filesystem identity, expand shell
 variables, or parse every shell, encoding, alias, or patch language. Recognized path keys include `path`, `file_path`, `filePath`, `paths`,
 `target_file`, source/destination, directory, `cwd`, and `workdir`. Paths in
 unknown field names require a content rule. A path field still does not prove

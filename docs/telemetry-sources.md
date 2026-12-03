@@ -8,7 +8,7 @@ client export was used to validate this integration.
 
 ## Choose the evidence source
 
-AI Lens brings several kinds of evidence into local observation JSONL. They
+AI Agent Guardrails brings several kinds of evidence into local observation JSONL. They
 answer different questions:
 
 - **Runtime OTel** describes the instrumented client's or provider's requests,
@@ -33,7 +33,7 @@ built. JSON imports mean the documented provider envelope or OTLP export message
 an arbitrary JSON file is not a supported provider contract. JSONL is one such
 record or envelope per line. CSV exports need deliberate conversion first.
 
-| Source ID | Evidence and principal access requirements | AI Lens input |
+| Source ID | Evidence and principal access requirements | AI Agent Guardrails input |
 | --- | --- | --- |
 | `claude-code-otel` | Claude Code runtime; authorized client use and shell/user or managed telemetry configuration | OTLP import or local HTTP listener |
 | `claude-cowork-otel` | Cowork runtime; Team/Enterprise admin configures its own destination | OTLP import or HTTP listener behind a reachable collector |

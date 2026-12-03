@@ -1,7 +1,7 @@
 # Native releases
 
 [Download the current release](https://github.com/magicsword-io/AI-Lens/releases/latest)
-or use the [setup guide](https://magicsword-io.github.io/AI-Lens/getting-started/).
+or use the [setup guide](https://aiagentguardrails.io/getting-started/).
 ZIPs currently target Windows x64, Linux x64 and macOS Apple Silicon. Other
 architectures require a source build. Packages are unsigned.
 

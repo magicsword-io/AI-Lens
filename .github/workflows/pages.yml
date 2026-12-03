@@ -19,6 +19,10 @@ permissions:
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
+  # This deployment is still served at /AI-Lens/ on github.io. The Vercel build
+  # leaves SITE_URL and BASE_PATH unset, so it uses https://aiagentguardrails.io and /.
+  SITE_URL: https://magicsword-io.github.io
+  BASE_PATH: /AI-Lens/
 
 concurrency:
   group: pages-${{ github.event.pull_request.number || github.ref }}
@@ -41,6 +45,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

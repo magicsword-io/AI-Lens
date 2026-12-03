@@ -1,7 +1,7 @@
 # Verification record
 
 The sections below retain the original revision-specific evidence. The project
-is now AI Lens by MagicSword under Apache-2.0; older names, licenses, repository
+is now AI Agent Guardrails by MagicSword (formerly AI Lens) under Apache-2.0; older names, licenses, repository
 links, and artifact hashes describe their original runs.
 
 ## Migration validation — October 29, 2026

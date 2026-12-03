@@ -1,7 +1,7 @@
 # Sending events to a SIEM
 
-AI Lens writes local JSONL: one complete JSON object per line. Configure your
-existing log shipper to tail that file and parse each line as JSON. AI Lens
+AI Agent Guardrails writes local JSONL: one complete JSON object per line. Configure your
+existing log shipper to tail that file and parse each line as JSON. AI Agent Guardrails
 does not provide a network sender, delivery acknowledgment, rotation service,
 or retention policy. Stop collection before moving or rotating the file.
 

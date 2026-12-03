@@ -1,13 +1,10 @@
-# AI Lens by MagicSword
+# AI Agent Guardrails by MagicSword
 
-See what AI coding agents ask their tools to do. AI Lens records local JSONL
-telemetry and applies reviewable YAML rules through cooperative agent hooks.
-Use it to explore agent behavior, test allowed and denied actions, and feed
-selected metadata into your SIEM.
+Open-source YAML policies and local audit logs for AI coding agents, using cooperative hooks. AI Agent Guardrails records local JSONL and applies reviewable YAML rules that can audit or block a tool call when the client invokes the hook and honors the response. It is not an OS sandbox. Use it to explore agent behavior, test allowed and denied actions, and feed selected metadata into your SIEM.
 
-AI Lens is an educational project licensed under [Apache-2.0](LICENSE).
-The executable remains `agent-lens`; library names, state paths, and JSON schema
-IDs retain their existing names for compatibility.
+This project was formerly called AI Lens. The executable remains `agent-lens`; library names, state paths, and the `agent-lens.telemetry.v1` schema ID are unchanged. The GitHub repository name is unchanged.
+
+AI Agent Guardrails is an educational project licensed under [Apache-2.0](LICENSE).
 
 [Agent setup](docs/agents.md) · [Rules](docs/rules.md) · [Telemetry sources](docs/telemetry-sources.md) · [Verification](docs/verification.md)
 
@@ -70,7 +67,7 @@ On Windows, use PowerShell:
 `demo` writes five synthetic events, needs no account, and installs no hooks.
 Packages are unsigned. [SHA256SUMS](https://github.com/magicsword-io/AI-Lens/releases/download/v0.3.1/SHA256SUMS)
 and build provenance accompany each release. See the
-[getting started guide](https://magicsword-io.github.io/AI-Lens/getting-started/)
+[getting started guide](https://aiagentguardrails.io/getting-started/)
 for checksum, extraction and setup commands.
 
 Windows x64 binaries require the latest
@@ -185,7 +182,7 @@ delivery require their own acceptance checks. See the
 
 ## Privacy and limits
 
-AI Lens provides no OS sandbox, tamper resistance, or complete agent visibility.
+AI Agent Guardrails provides no OS sandbox, tamper resistance, or complete agent visibility.
 Rules cannot undo completed actions. Binaries, rules, state, and output are
 trusted local files with the user's permissions.
 
@@ -198,9 +195,10 @@ credentials, or customer logs.
 ## Website and development
 
 The MagicSword Astro site lives in [site/](site/). Run it with Node 24:
-`cd site`, `npm ci`, then `npm run dev`. The
-[live site](https://magicsword-io.github.io/AI-Lens/) deploys from main through
-GitHub Pages. [Release procedure](docs/releases.md) covers tagged native builds.
+`cd site`, `npm ci`, then `npm run dev`. The canonical site is
+[https://aiagentguardrails.io/](https://aiagentguardrails.io/). GitHub Pages still
+builds a copy at `https://magicsword-io.github.io/AI-Lens/` until that host is
+retired. [Release procedure](docs/releases.md) covers tagged native builds.
 
 [Contributing](CONTRIBUTING.md) lists local checks and evidence expectations.
 [Architecture](docs/architecture.md) explains the executable/library boundary.

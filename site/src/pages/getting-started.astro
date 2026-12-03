@@ -1,9 +1,11 @@
 ---
 import Downloads from "../components/Downloads.astro";
 import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Icon from "../components/Icon.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import { href, source, repository, releaseVersion, releaseAsset } from "../data/project";
+import { pageTitle } from "../data/brand";
 const windowsDemo = `.\\agent-lens.exe rules-check --rules .\\examples\\rules\\default.yaml
 .\\agent-lens.exe demo --output .\\demo.jsonl
 Get-Content .\\demo.jsonl`;
@@ -25,11 +27,23 @@ const posixStart = `lens_state="$PWD/lens-state"
 ---
 
 <Layout
-  title="Getting started — AI Lens"
+  title={pageTitle("Getting started")}
+  headline="Getting started"
   active="start"
-  description="Download AI Lens for Windows, Linux, or macOS. Run the synthetic demo, review native hook configuration, and collect local JSONL events."
+  article
+  description="Download AI Agent Guardrails for Windows, Linux, or macOS. Run the synthetic demo, review native hook configuration, and collect local JSONL events."
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Getting started", path: "getting-started/" },
+  ]}
 >
   <div class="container">
+    <Breadcrumbs
+      items={[
+        { name: "Home", path: "" },
+        { name: "Getting started", path: "getting-started/" },
+      ]}
+    />
     <header class="page-intro">
       <p class="eyebrow">FIELD GUIDE / 01</p>
       <h1>
@@ -73,8 +87,8 @@ const posixStart = `lens_state="$PWD/lens-state"
           </details>
           <details class="command-details" open>
             <summary>Windows · extract with PowerShell</summary>
-            <CodeBlock code={`Expand-Archive "$HOME\\Downloads\\agent-lens-${releaseVersion}-windows-x86_64.zip" -DestinationPath "$HOME\\AI-Lens"
-cd "$HOME\\AI-Lens\\agent-lens-${releaseVersion}-windows-x86_64"`} lang="powershell" label="PowerShell · after downloading" />
+            <CodeBlock code={`Expand-Archive "$HOME\\Downloads\\agent-lens-${releaseVersion}-windows-x86_64.zip" -DestinationPath "$HOME\\ai-agent-guardrails"
+cd "$HOME\\ai-agent-guardrails\\agent-lens-${releaseVersion}-windows-x86_64"`} lang="powershell" label="PowerShell · after downloading" />
           </details>
           {[
             { name: "Linux x64", platform: "linux-x86_64" },
@@ -83,9 +97,9 @@ cd "$HOME\\AI-Lens\\agent-lens-${releaseVersion}-windows-x86_64"`} lang="powersh
             <details class="command-details" open>
               <summary>{name} · extract in a shell</summary>
               <CodeBlock code={`package="$HOME/Downloads/agent-lens-${releaseVersion}-${platform}.zip"
-mkdir -p "$HOME/AI-Lens"
-unzip "$package" -d "$HOME/AI-Lens"
-cd "$HOME/AI-Lens/$(basename "$package" .zip)"
+mkdir -p "$HOME/ai-agent-guardrails"
+unzip "$package" -d "$HOME/ai-agent-guardrails"
+cd "$HOME/ai-agent-guardrails/$(basename "$package" .zip)"
 chmod +x ./agent-lens`} label={`${name} · after downloading`} />
             </details>
           ))}
@@ -148,10 +162,10 @@ chmod +x ./agent-lens`} label={`${name} · after downloading`} />
             extracted package folder; the output parent must already exist.
           </p>
           <p>
-            AI Lens does not detect running agents or install settings. You
+            AI Agent Guardrails does not detect running agents or install settings. You
             choose the project or user configuration file and merge the printed
             entries yourself. No Claude or Codex executable path is needed: the
-            agent invokes the absolute AI Lens command printed by{" "}
+            agent invokes the absolute <code>agent-lens</code> command printed by{" "}
             <code>config</code>. Review hook approval and workspace trust in
             your client; generated configuration does not bypass consent.
           </p>
@@ -295,7 +309,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
           <p>
             The inspected Gemini CLI 0.66.0 runtime shell helper selects
             PowerShell on Windows and <code>bash -c</code> on Unix. This describes
-            runtime components, not verified whole-client compatibility. AI Lens selects native quoting
+            runtime components, not verified whole-client compatibility. AI Agent Guardrails selects native quoting
             independently of <code>--shell</code>. Its nine events are
             <code>BeforeTool</code>, <code>AfterTool</code>, <code>BeforeAgent</code>,
             <code>AfterAgent</code>, <code>BeforeToolSelection</code>,
@@ -309,7 +323,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
             in a live session.
           </p>
           <p>
-            Only <code>BeforeTool</code> is enforceable: AI Lens replies with
+            Only <code>BeforeTool</code> is enforceable: AI Agent Guardrails replies with
             <code>decision: "deny"</code> and a generic <code>reason</code> for
             a block. Other matches produce <code>would_block</code> and a neutral
             response; no completed action is undone. <code>BeforeModel</code>
@@ -347,7 +361,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
           <h2>Upload a plugin. Start a task.</h2>
           <p>Download the <a href={releaseAsset(`ai-lens-cowork-${releaseVersion}.zip`)}>Cowork plugin ZIP</a>,
             then open Customize → Plugins → Add → Upload plugin in Claude Desktop.
-            Enable AI Lens and start a new Cowork task. Follow normal folder permissions.</p>
+            Enable AI Agent Guardrails and start a new Cowork task. Follow normal folder permissions.</p>
           <p>The plugin includes the Linux executable, engine and default rules for Cowork's cloud runtime.
             Try creating <code>hello.txt</code>, then a harmless <code>.env</code> file.
             The first should work; the second should be blocked.</p>
@@ -370,7 +384,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
             label="Splunk · after collector field mapping"
           />
           <p>
-            <code>block</code> records the denial AI Lens requested. Confirm
+            <code>block</code> records the denial AI Agent Guardrails requested. Confirm
             actual prevention independently. <code>would_block</code> is
             observational and never means an action was undone. Exclude{" "}
             <code>synthetic: true</code> demo events from live activity counts.
@@ -385,7 +399,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
             </p>
           </div>
           <p>
-            AI Lens provides no network shipper, delivery acknowledgment, or
+            AI Agent Guardrails provides no network shipper, delivery acknowledgment, or
             tamper-evident audit trail. Add trusted host identity at the
             collector and consult the{" "}
             <a href={source("docs/siem.md")}>SIEM mapping and query guide</a>.
@@ -420,7 +434,7 @@ $lensRules = Join-Path $PWD 'examples\\rules\\default.yaml'
           </p>
           <CodeBlock
             code={`git clone ${repository}.git
-cd AI-Lens
+cd ai-agent-guardrails
 cargo build --locked --workspace --release
 python3 scripts/package.py`}
             label="Source build · POSIX shell"

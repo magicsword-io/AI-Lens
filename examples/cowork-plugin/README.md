@@ -48,7 +48,7 @@ does not rebuild the application or grant execution trust.
 
 In Cowork, open **Customize → Plugins → Add → Upload plugin ZIP**. Upload the
 plugin ZIP, enable it, and start a **new task**. Follow account and organization
-consent normally. Disable older AI Lens test plugins first to avoid duplicate
+consent normally. Disable older AI Agent Guardrails test plugins first to avoid duplicate
 callbacks. Keep the plugin installed while using its state: paths point into
 the active plugin directory, not the original download folder.
 

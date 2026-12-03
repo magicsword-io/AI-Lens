@@ -1,0 +1,21 @@
+# AI Agent Guardrails is a public open-source project. Search engines and AI answer engines may crawl and cite it.
+# User-agent: * already allows every other crawler. The named agents are listed so the allow is explicit.
+# Disallow: /404 also covers /404/ and /404.html, the not-found page.
+# Comment lines are not crawler directives. Agent resources:
+# https://aiagentguardrails.io/llms.txt
+# https://aiagentguardrails.io/llms-full.txt
+
+User-agent: *
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /404
+
+Sitemap: https://aiagentguardrails.io/sitemap-index.xml

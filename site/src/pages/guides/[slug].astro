@@ -1,0 +1,48 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ClaudeHooks from "../../components/guides/ClaudeHooks.astro";
+import AuditLogging from "../../components/guides/AuditLogging.astro";
+import { guides, type Guide } from "../../data/catalog";
+import { pageTitle } from "../../data/brand";
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+interface Props {
+  guide: Guide;
+}
+const { guide } = Astro.props;
+const known = new Set(["claude-code-hooks", "audit-logging"]);
+if (!known.has(guide.slug)) throw new Error(`No guide body for ${guide.slug}`);
+---
+
+<Layout
+  title={pageTitle(guide.title)}
+  description={guide.description}
+  headline={guide.title}
+  article
+  breadcrumbs={[
+    { name: "Home", path: "" },
+    { name: "Guides", path: "guides/" },
+    { name: guide.title, path: `guides/${guide.slug}/` },
+  ]}
+>
+  <div class="container entry">
+    <Breadcrumbs
+      items={[
+        { name: "Home", path: "" },
+        { name: "Guides", path: "guides/" },
+        { name: guide.title, path: `guides/${guide.slug}/` },
+      ]}
+    />
+    <header class="page-intro">
+      <p class="eyebrow">GUIDE</p>
+      <h1>{guide.title}</h1>
+      <p>{guide.description}</p>
+    </header>
+    {guide.slug === "claude-code-hooks" && <ClaudeHooks />}
+    {guide.slug === "audit-logging" && <AuditLogging />}
+  </div>
+</Layout>

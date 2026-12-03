@@ -1,24 +1,135 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import { href, repository, source } from "../data/project";
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  ORGANIZATION_NAME,
+  ORGANIZATION_SAME_AS,
+  ORGANIZATION_URL,
+  PRODUCT_NAME,
+  FORMER_NAME,
+} from "../data/brand";
+import { href, releaseVersion, repository, source } from "../data/project";
+import {
+  SHARE_HEIGHT,
+  SHARE_IMAGE,
+  SHARE_IMAGE_ALT,
+  SHARE_WIDTH,
+} from "../../scripts/site.mjs";
+
+interface Crumb {
+  name: string;
+  path: string;
+}
 interface Props {
   title?: string;
   description?: string;
+  headline?: string;
   active?: string;
+  breadcrumbs?: Crumb[];
+  article?: boolean;
+  software?: boolean;
 }
 const {
-  title = "AI Lens — Bring agent actions into focus.",
-  description = "An open-source runtime hook project for defenders. Explore AI coding-agent tool activity, review YAML policies, and collect local JSONL evidence.",
+  title = HOME_TITLE,
+  description = HOME_DESCRIPTION,
+  headline = title,
   active = "overview",
+  breadcrumbs,
+  article = false,
+  software = false,
 } = Astro.props;
+
 const nav = [
   { id: "overview", label: "Overview", path: "" },
   { id: "start", label: "Getting started", path: "getting-started/" },
-  { id: "rules", label: "Rule reference", path: "rules/" },
+  { id: "rules", label: "Rules", path: "rules/" },
+  { id: "agents", label: "Agents", path: "agents/" },
   { id: "telemetry", label: "Telemetry", path: "telemetry/" },
 ];
+
+const rawGtm = import.meta.env.PUBLIC_GTM_ID;
+let gtmId = "";
+if (typeof rawGtm === "string" && rawGtm !== "") {
+  if (!/^GTM-[A-Z0-9]+$/.test(rawGtm)) {
+    throw new Error("PUBLIC_GTM_ID must look like GTM-XXXX when it is set");
+  }
+  gtmId = rawGtm;
+}
+
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const baseURL = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const absolute = (path: string) => new URL(`${baseURL}${path.replace(/^\//, "")}`, Astro.site);
+const imageURL = absolute(SHARE_IMAGE);
+const home = absolute("");
+const orgId = new URL("#organization", home).href;
+const siteId = new URL("#website", home).href;
+const license = `${repository}/blob/main/LICENSE`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    "@type": "WebSite",
+    "@id": siteId,
+    name: PRODUCT_NAME,
+    url: home.href,
+    description: HOME_DESCRIPTION,
+    publisher: { "@id": orgId },
+  },
+  {
+    "@type": "Organization",
+    "@id": orgId,
+    name: ORGANIZATION_NAME,
+    url: ORGANIZATION_URL,
+    logo: absolute("magicsword-logo.svg").href,
+    sameAs: [...ORGANIZATION_SAME_AS],
+  },
+];
+if (software) {
+  graph.push({
+    "@type": "SoftwareApplication",
+    name: PRODUCT_NAME,
+    applicationCategory: "SecurityApplication",
+    operatingSystem: "Windows, Linux, macOS",
+    softwareVersion: releaseVersion,
+    license,
+    url: home.href,
+    codeRepository: repository,
+    description: HOME_DESCRIPTION,
+    isAccessibleForFree: true,
+    author: { "@id": orgId },
+    publisher: { "@id": orgId },
+    alternateName: FORMER_NAME,
+  });
+}
+if (breadcrumbs?.length) {
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: absolute(crumb.path).href,
+    })),
+  });
+}
+if (article) {
+  graph.push({
+    "@type": "TechArticle",
+    headline,
+    description,
+    url: canonical.href,
+    mainEntityOfPage: canonical.href,
+    author: { "@id": orgId },
+    publisher: { "@id": orgId },
+  });
+}
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": graph,
+}).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -26,15 +137,52 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      gtmId && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+          />
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+          </script>
+        </>
+      )
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#09090b" />
     <link rel="icon" type="image/svg+xml" href={href("favicon.svg")} />
-    <link rel="canonical" href={canonical} />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:type" content={article ? "article" : "website"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={imageURL.href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={SHARE_IMAGE_ALT} />
+    <meta property="og:image:width" content={String(SHARE_WIDTH)} />
+    <meta property="og:image:height" content={String(SHARE_HEIGHT)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL.href} />
+    <meta name="twitter:image:alt" content={SHARE_IMAGE_ALT} />
+    <link rel="sitemap" href={absolute("sitemap-index.xml").href} />
+    <link rel="describedby" href={absolute("llms.txt").href} />
+    <link
+      rel="alternate"
+      type="text/plain"
+      title="LLM discovery guide"
+      href={absolute("llms.txt").href}
+    />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -42,9 +190,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href={href()} aria-label="AI Lens home">
-          <span class="brand-wordmark"><strong>AI</strong>Lens</span>
-          <span class="brand-maker"><span>by</span><img src={href("magicsword-logo.svg")} alt="MagicSword" width="170" height="68" /></span>
+        <a class="brand" href={href()} aria-label={`${PRODUCT_NAME} home`}>
+          <span class="brand-wordmark">
+            <span>AI Agent</span>
+            <span>Guardrails</span>
+          </span>
+          <span class="brand-maker">
+            <span>by</span>
+            <img
+              src={href("magicsword-logo.svg")}
+              alt="MagicSword"
+              width="170"
+              height="68"
+            />
+          </span>
         </a>
         <button
           class="menu-toggle"
@@ -56,14 +215,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <Icon name="menu" />
         </button>
         <nav id="main-nav" aria-label="Main navigation">
-          {nav.map((item) => (
-            <a
-              href={href(item.path)}
-              aria-current={active === item.id ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          {
+            nav.map((item) => (
+              <a
+                href={href(item.path)}
+                aria-current={active === item.id ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
           <a href={href("getting-started/#downloads")}>Download</a>
           <a class="nav-source" href={repository}>
             GitHub <Icon name="external" size={14} />
@@ -78,16 +239,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <div class="container footer-inner">
         <div>
           <a class="brand footer-brand" href={href()}>
-            <Icon name="lens" size={24} />
-            <span>AI Lens</span>
+            <span class="brand-wordmark">
+              <span>AI Agent</span>
+              <span>Guardrails</span>
+            </span>
           </a>
-          <p>Make agent behavior easier to see, question, and understand.</p>
+          <p>
+            Open-source YAML policies and local audit logs for AI coding agents.
+          </p>
           <small>
-            Apache-2.0 licensed · Built for learning. Designed for defenders.
+            Formerly {FORMER_NAME}. The executable remains <code>agent-lens</code>.
+            Apache-2.0.
           </small>
         </div>
         <div class="footer-links">
-          <a href={href("getting-started/#downloads")}>Download</a>
+          <a href={href("rules/")}>Rules</a>
+          <a href={href("agents/")}>Agents</a>
+          <a href={href("telemetry/")}>Telemetry</a>
+          <a href={href("guides/")}>Guides</a>
+          <a href={href("llms.txt")}>llms.txt</a>
           <a href={source("LICENSE")}>License</a>
           <a href={source("CONTRIBUTING.md")}>Contribute</a>
           <a href={repository}>

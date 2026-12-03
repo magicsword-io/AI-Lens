@@ -1,9 +1,9 @@
 # Architecture
 
-AI Lens has two Rust crates: a command-line host and a policy engine. An agent
+AI Agent Guardrails has two Rust crates: a command-line host and a policy engine. An agent
 runs the host once per registered command hook. Hook management starts no background process.
 
-AI Lens v0.3.1 has seven native adapters: Claude Code, Codex,
+AI Agent Guardrails v0.3.1 has seven native adapters: Claude Code, Codex,
 Hermes, Gemini CLI, Cursor, Copilot CLI, and Cowork. Published v0.2.0 downloads
 contain the first four. Native adapters normalize callbacks for policy evaluation
 and return vendor denial responses at supported preventive hooks. Cowork is a
@@ -79,7 +79,7 @@ timestamp and handles disk I/O.
 ## Normalization and policy
 
 Adapters preserve supported native event names, session IDs, and tool names.
-Missing identifiers remain absent. AI Lens does not infer parent/child agent
+Missing identifiers remain absent. AI Agent Guardrails does not infer parent/child agent
 lineage, substitute its own process ID for an agent PID, or copy arbitrary
 payload fields into metadata.
 

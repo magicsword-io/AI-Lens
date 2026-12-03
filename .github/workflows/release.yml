@@ -70,6 +70,6 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "AI Lens $RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md"
+            --title "AI Agent Guardrails $RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md"
           gh release upload "$RELEASE_TAG" release-assets/* --repo "$GITHUB_REPOSITORY"
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
