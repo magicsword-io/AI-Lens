@@ -10,6 +10,26 @@ is now AI Agent Guardrails by MagicSword (`aiguard`) under Apache-2.0.
 > names afterwards; outcomes, versions, counts and dates are unchanged. Recorded
 > SHA-256 hashes identify the artifacts as originally built under the old names.
 
+## `aiguard init` with installed Claude Code — December 4, 2026
+
+The published **v0.4.1** macOS Apple Silicon package (`aiguard-0.4.1-macos-aarch64.zip`,
+SHA-256 `c022f48a75a69d9f…`, verified against the release `SHA256SUMS`) ran `aiguard init
+--agent claude` into a throwaway home folder on macOS 26.7.3 (arm64). Installed
+**Claude Code 2.1.333** then ran in print mode with only those settings loaded
+(`--settings <home>/.claude/settings.json --setting-sources ""`, Write tool allowed,
+`acceptEdits`), using a small model and a budget cap.
+
+| Step | Outcome |
+| --- | --- |
+| Write `hello.txt` | Allowed; file created; `PreToolUse` and `PostToolUse` logged as `allow` |
+| Write `.env` | Denied by the `PreToolUse` hook ("Blocked by AI Agent Guardrails policy"); no file created; logged as `block` with `protect-env-files` |
+| Control: `aiguard stop`, then write `.env` | Allowed; file created; nothing logged while stopped |
+
+This shows the hooks that `init` writes are loaded and enforced by this Claude Code
+version on macOS, and that the denial came from aiguard rather than the model. It
+does not cover other clients, other operating systems, or interactive sessions with
+workspace trust prompts. No session transcript was kept.
+
 ## Migration validation — October 29, 2026
 
 Production source `27a74aa` passed [native CI](https://github.com/MHaggis/expert-octo-adventure/actions/runs/40878613845)
