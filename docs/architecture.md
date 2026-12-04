@@ -137,7 +137,7 @@ contracts. OTLP/provider audit events cannot participate in this denial path.
 
 The state, policy, binaries, and output are trusted local files with the user's
 permissions. This architecture provides neither tamper resistance nor an OS
-security boundary. See the [privacy and operational limits](../README.md#privacy-and-limits) and
+security boundary. See the [privacy and operational limits](../README.md#know-the-limits) and
 [agent coverage notes](agents.md).
 
 ## Evidence

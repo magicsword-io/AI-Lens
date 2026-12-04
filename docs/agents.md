@@ -14,7 +14,8 @@ aiguard uninstall             # remove aiguard's hooks and turn collection off
 
 `init` edits the settings of Claude Code, Codex, Gemini CLI, Cursor and Copilot CLI.
 It is built and CI-checked for Windows, macOS and Linux against throwaway home
-folders; whether each client then loads the hooks is not verified on every OS (see
+folders. Claude Code 2.1.333 on macOS was checked loading and enforcing the hooks
+`init` wrote; other clients and operating systems are not yet verified (see
 [verification](verification.md)). It copies the executable and engine to
 `~/.aiguard/bin`, writes the default rules to `~/.aiguard/rules.yaml`
 (never overwriting your edits), and turns collection on with the log at
