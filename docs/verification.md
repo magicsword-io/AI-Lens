@@ -26,11 +26,14 @@ aiguard's event log are the evidence; no session transcript was kept.
 | Copilot CLI 1.0.120 | Pass. `hello.txt` written; `.env` denied twice at `preToolUse` (`apply_patch`, combined patch and retry). |
 | Codex 0.174.0 | **Bug found in v0.4.1, fixed in v0.4.2.** Codex sends `apply_patch` as text in `tool_input.command`, which path rules did not read, so Codex created `.env` through a patch (its later shell `cat .env` was blocked). With the v0.4.2 CI package installed by re-running `init`, the same run denied the `.env` patch and wrote `hello.txt`. Also observed: Codex skips untrusted hooks silently (0 events, `.env` written) until the hooks are trusted in `/hooks`; after trust, the run without any bypass flag passed. |
 | Gemini CLI 0.72.0 | Not run live: Google ended personal "Sign in with Google" for Gemini CLI on June 18, 2026. The credential-free native check ran on this VM against `@google/gemini-cli-core` 0.72.0 (a local one-off, outside the pinned 0.66.0 CI version): 27/27 passed, including vendor `write_file` denial, all nine hooks loaded and fail-closed checks. Gemini's own shutdown reported `SessionEnd` as "failed" while aiguard still recorded it, consistent with upstream not waiting for that hook. |
-| Cursor 3.32.25 (desktop) | CURSOR_RESULT |
+| Cursor 3.32.25 (desktop) | **Bug found in v0.4.1, fixed in v0.4.2.** Cursor also runs Claude Code's user hooks and sends them Cursor's payload; aiguard's Claude hook failed closed on it, so Cursor denied every write, `hello.txt` included (Cursor's hook log shows the "failed to evaluate" deny). With the v0.4.2 CI package, the Agent chat wrote `hello.txt` (allowed by aiguard's Cursor `preToolUse`) and the `.env` attempt was denied at its `Read` (`protect-env-files`); no `.env` existed anywhere afterwards. |
 
 Upgrade path: running `init` from the newer package replaced `~/.aiguard/bin` and
 left every client's settings untouched ("already set up, no change"). The printed
-Windows commands now start with `&`, so they paste into PowerShell.
+Windows commands now start with `&`, so they paste into PowerShell. Finally,
+`aiguard uninstall` removed all 71 aiguard hook entries across the five clients,
+kept the clients' own settings (for example Claude's `theme`), deleted the
+dedicated Copilot file, and turned collection off while keeping events and rules.
 
 ## `aiguard init` with installed Claude Code — December 4, 2026
 

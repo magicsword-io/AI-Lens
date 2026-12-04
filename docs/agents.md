@@ -394,7 +394,6 @@ Public sources, reviewed 2026-10-29:
 
 ## Cursor
 
-
 > **Cursor also runs Claude Code's hooks.** Cursor loads `~/.claude/settings.json`
 > hooks in addition to its own and sends them Cursor's payload. Since v0.4.2,
 > aiguard's Claude hook recognizes these calls (`cursor_version`) and stays
