@@ -73,3 +73,15 @@ jobs:
             --title "AI Agent Guardrails $RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md"
           gh release upload "$RELEASE_TAG" release-assets/* --repo "$GITHUB_REPOSITORY"
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Redeploy the website now that the downloads are public
+        # Vercel skips builds until a version's ZIPs are public (site/scripts/vercel-ignore.mjs),
+        # so the version-bump merge is skipped; this hook rebuilds main once they exist.
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK is not set. The release is published; redeploy the website manually."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-all-errors -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null
+          echo "Website redeploy requested for main."

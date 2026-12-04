@@ -3,7 +3,7 @@
 AI Agent Guardrails has two Rust crates: a command-line host and a policy engine. An agent
 runs the host once per registered command hook. Hook management starts no background process.
 
-AI Agent Guardrails v0.4.0 has seven native adapters: Claude Code, Codex,
+AI Agent Guardrails v0.4.1 has seven native adapters: Claude Code, Codex,
 Hermes, Gemini CLI, Cursor, Copilot CLI, and Cowork. Published v0.2.0 downloads
 contain the first four. Native adapters normalize callbacks for policy evaluation
 and return vendor denial responses at supported preventive hooks. Cowork is a

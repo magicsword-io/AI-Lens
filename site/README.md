@@ -41,10 +41,10 @@ Deployments are automatic: every pull request gets a preview URL, and every push
 to `main` deploys to production. Before each build, `scripts/vercel-ignore.mjs`
 checks GitHub and skips the deployment while the version in
 `src/data/project.ts` has no public downloads, so the site never links to
-missing ZIPs. That means the merge that bumps the version is skipped; once the
-release is published, redeploy the latest `main` deployment (Vercel dashboard →
-Deployments → Redeploy, or `vercel redeploy <url>` from the repository root).
-Check the main routes before calling it live.
+missing ZIPs. That means the merge that bumps the version is skipped. Once the
+release is published, the Release workflow calls a Vercel deploy hook (repository
+secret `VERCEL_DEPLOY_HOOK`) that rebuilds `main` with the new downloads. If it
+ever fails, redeploy the latest `main` deployment from the Vercel dashboard.
 
 ## Assets
 

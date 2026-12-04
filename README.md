@@ -14,14 +14,14 @@ leaves your machine. Open source under [Apache-2.0](LICENSE).
 ## Quick start
 
 **1. Download and extract** the ZIP for your computer, then open a terminal in
-the extracted `aiguard-0.4.0-…` folder.
+the extracted `aiguard-0.4.1-…` folder.
 
 | Platform | ZIP |
 | --- | --- |
-| Windows x64 | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-0.4.0-windows-x86_64.zip) |
-| Linux x64 | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-0.4.0-linux-x86_64.zip) |
-| macOS Apple Silicon | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-0.4.0-macos-aarch64.zip) |
-| Claude Cowork (cloud) | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-cowork-0.4.0.zip) · [Upload steps](examples/cowork-plugin/README.md) |
+| Windows x64 | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/aiguard-0.4.1-windows-x86_64.zip) |
+| Linux x64 | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/aiguard-0.4.1-linux-x86_64.zip) |
+| macOS Apple Silicon | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/aiguard-0.4.1-macos-aarch64.zip) |
+| Claude Cowork (cloud) | [Download](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/aiguard-cowork-0.4.1.zip) · [Upload steps](examples/cowork-plugin/README.md) |
 
 **2. Look first (optional).** The demo replays five made-up events. It changes
 nothing on your machine.
@@ -75,7 +75,7 @@ added by hand (Hermes, Cowork) are yours to remove.
   [Apple's guidance](https://support.apple.com/102445) and approve only a file
   you trust.
 - Packages are unsigned; verify the download against the release's
-  [SHA256SUMS](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/SHA256SUMS).
+  [SHA256SUMS](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/SHA256SUMS).
 - Other CPUs (Intel Mac, Linux ARM64): [build from source](docs/building.md).
 
 ## Supported agents

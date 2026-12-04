@@ -5,6 +5,12 @@ or use the [setup guide](https://aiagentguardrails.io/getting-started/).
 ZIPs currently target Windows x64, Linux x64 and macOS Apple Silicon. Other
 architectures require a source build. Packages are unsigned.
 
+## v0.4.1
+
+v0.4.1 makes website publication part of the release: once the downloads are
+public, the Release workflow rebuilds aiagentguardrails.io. See the
+[release notes](releases/v0.4.1.md).
+
 ## v0.4.0
 
 v0.4.0 renames the project to AI Agent Guardrails (`aiguard`) and adds one-step
@@ -31,11 +37,13 @@ the new uploadable Cowork ZIP and separate tagged-build provenance.
 2. Review and merge the change into main after native and website checks pass.
 3. Tag that main commit and push the tag: `git tag vX.Y.Z COMMIT`, then
    `git push https://github.com/magicsword-io/ai-agent-guardrails.git vX.Y.Z`.
-4. Once Release succeeds, redeploy the latest production deployment of the
-   Vercel project `aiagentguardrails` (team `d1vious-projects`). Vercel deploys
-   every push to main, but `site/scripts/vercel-ignore.mjs` skips publishing until
-   that version's public ZIPs exist, so the version-bump merge itself is skipped
-   and the live site never links to unavailable downloads.
+4. Nothing else. Vercel deploys every push to main, but
+   `site/scripts/vercel-ignore.mjs` skips publishing until that version's public
+   ZIPs exist, so the version-bump merge itself is skipped and the live site never
+   links to unavailable downloads. As its last step, Release calls the Vercel deploy
+   hook stored in the `VERCEL_DEPLOY_HOOK` repository secret, which rebuilds main
+   with the new downloads. If that step fails, the release is still published;
+   redeploy from the Vercel project `aiagentguardrails` (team `d1vious-projects`).
 
 The Release workflow validates the tag/version and main ancestry, then calls the
 same native and website CI used for pull requests. It packages and runs the
