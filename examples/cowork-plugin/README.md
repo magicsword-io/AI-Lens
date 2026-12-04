@@ -7,7 +7,7 @@ hook execution host.
 
 ## Download and install
 
-Download [aiguard-cowork-0.4.0.zip](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.0/aiguard-cowork-0.4.0.zip)
+Download [aiguard-cowork-0.4.1.zip](https://github.com/magicsword-io/ai-agent-guardrails/releases/download/v0.4.1/aiguard-cowork-0.4.1.zip)
 and compare its hash with `SHA256SUMS` from the same release. Upload this ZIP
 through **Customize → Plugins → Add → Upload plugin ZIP**, enable it, and start
 a new Cowork task. No local Rust build is needed. Use this plugin regardless of
@@ -15,13 +15,13 @@ the OS running Claude Desktop: the hooks execute in Cowork's Linux x64 cloud.
 
 ## Build your own upload ZIP
 
-Download `aiguard-0.4.0-linux-x86_64.zip` and `SHA256SUMS` from the
-[release](https://github.com/magicsword-io/ai-agent-guardrails/releases/tag/v0.4.0).
+Download `aiguard-0.4.1-linux-x86_64.zip` and `SHA256SUMS` from the
+[release](https://github.com/magicsword-io/ai-agent-guardrails/releases/tag/v0.4.1).
 From this repository, copy that archive's hash from `SHA256SUMS`:
 
 ```sh
 python3 scripts/package_cowork_plugin.py \
-  --release-zip /path/to/aiguard-0.4.0-linux-x86_64.zip \
+  --release-zip /path/to/aiguard-0.4.1-linux-x86_64.zip \
   --sha256 HASH_FROM_SHA256SUMS \
   --output /path/to/aiguard-cowork.zip
 ```
