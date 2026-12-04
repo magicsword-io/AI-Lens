@@ -47,7 +47,7 @@ semantics have a dedicated regression. Published packages remain unsigned.
 PE import inspection confirms that both Windows binaries require
 `VCRUNTIME140.dll`. The tested Windows host already had the runtime; a
 runtime-free Windows installation was not qualified. Install the
-[documented Visual C++ runtime prerequisite](../README.md#download-and-try-it).
+[documented Visual C++ runtime prerequisite](../README.md#notes-for-your-platform).
 A native loader error occurs before aiguard can emit a denial.
 
 The user approved migration with explicit experimental limits. At that migration
