@@ -54,8 +54,10 @@ and asks before doing anything. It works the same on Windows, macOS and Linux
 Run it again any time: it is safe to repeat. Use `--dry-run` to preview or
 `--agent claude` to pick one client.
 
-**4. Try it.** Restart your agent, approve the new hooks if it asks, then ask it
-to create a file named `.env`. aiguard should block it. See the decision in the log:
+**4. Try it.** Restart your agent and approve the new hooks if it asks. **Codex
+needs one extra step:** run `codex`, type `/hooks` and trust the aiguard hooks;
+until you do, Codex silently skips them. Then ask the agent to create a file named
+`.env`. aiguard should block it. See the decision in the log:
 
 ```sh
 tail -f ~/.aiguard/events.jsonl      # Windows: Get-Content $HOME\.aiguard\events.jsonl -Wait

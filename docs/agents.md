@@ -145,9 +145,17 @@ read 2026-10-28.
 Merge the generated snippet into `.codex/hooks.json` or `~/.codex/hooks.json`.
 Codex also supports inline hooks in `config.toml`; the generated output uses the
 native JSON form. User, project, managed, and plugin hook sources can all
-contribute matching hooks. Review the exact hook definitions through Codex's
-`/hooks` interface; changed definitions can require a new trust review. AI
-aiguard never changes trust settings.
+contribute matching hooks.
+
+> **Trust is required, and skipping it is silent.** Codex runs a non-managed hook
+> only after you review and trust its exact definition. Until then it skips the
+> hook without any warning, so aiguard sees nothing and blocks nothing. After
+> `aiguard init`, run `codex`, type `/hooks`, and trust the aiguard entries (Codex
+> lists them as "Unnamed hook", because its hook format has no name field; check
+> the command shows `aiguard ... hook --agent codex`). Changed definitions need a
+> new review. aiguard never changes trust settings. Verified on Windows 11 with
+> Codex 0.174.0: before trust, 0 events and `.env` written; after trust, `.env`
+> blocked.
 
 Codex uses the same `PreToolUse` and `PermissionRequest` denial JSON shown above.
 Shell and unified exec tools appear as `Bash`; patch edits appear as
@@ -386,6 +394,13 @@ Public sources, reviewed 2026-10-29:
 
 ## Cursor
 
+
+> **Cursor also runs Claude Code's hooks.** Cursor loads `~/.claude/settings.json`
+> hooks in addition to its own and sends them Cursor's payload. Since v0.4.2,
+> aiguard's Claude hook recognizes these calls (`cursor_version`) and stays
+> neutral, so Cursor's own aiguard hooks decide. Set up Cursor itself with
+> `aiguard init --agent cursor` (the default `init` already does). Before v0.4.2,
+> having both installed made Cursor deny every file write.
 Build both workspace crates from this repository; keep the executable
 and engine library adjacent. Activate an explicit state directory with `start`,
 then print `config --agent cursor` using that same `--state` path. Review and merge

@@ -104,7 +104,7 @@ fn manual_note(agent: Agent) -> &'static str {
 
 fn after_install(agent: Agent) -> &'static str {
     match agent {
-        Agent::Codex => "review the hooks with /hooks",
+        Agent::Codex => "REQUIRED: run `codex`, type /hooks and trust the aiguard hooks. Until you do, Codex silently skips them",
         Agent::Gemini => "review the hooks with /hooks panel",
         _ => "",
     }
