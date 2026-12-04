@@ -148,6 +148,17 @@ impl Policy {
         };
         let mut path_strings = Vec::new();
         input_paths(&event.input, false, &mut path_strings);
+        // Codex sends apply_patch as free text in tool_input.command, with no path
+        // field, so a direct path rule would otherwise never see the patch targets.
+        if agent == "codex" && event.tool_name.as_deref() == Some("apply_patch") {
+            if let Some(patch) = event
+                .input
+                .pointer("/tool_input/command")
+                .and_then(Value::as_str)
+            {
+                path_strings.extend(patch_targets(patch));
+            }
+        }
         if let Some(arguments) = &arguments {
             input_paths(arguments, false, &mut path_strings);
             input_strings(arguments, &mut strings);
@@ -262,6 +273,26 @@ fn input_paths<'a>(value: &'a Value, path_field: bool, paths: &mut Vec<&'a str>)
         }
         _ => {}
     }
+}
+
+/// Declared targets of an apply_patch text: the `*** Add/Update/Delete File:` and
+/// `*** Move to:` header lines. Deliberately lenient and infallible: an unfamiliar
+/// patch layout must still be evaluated rather than fail the hook (which denies),
+/// and added or context lines start with `+`, `-` or a space, so file content that
+/// merely contains a header string is never mistaken for a target.
+fn patch_targets(patch: &str) -> impl Iterator<Item = &str> {
+    const HEADERS: [&str; 4] = [
+        "*** Add File: ",
+        "*** Update File: ",
+        "*** Delete File: ",
+        "*** Move to: ",
+    ];
+    patch.lines().filter_map(|line| {
+        HEADERS.iter().find_map(|header| {
+            let target = line.strip_prefix(header)?.trim();
+            (!target.is_empty() && target.len() <= 4096).then_some(target)
+        })
+    })
 }
 
 fn lexical_path(path: &str) -> String {
@@ -614,6 +645,77 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn codex_apply_patch_targets_are_paths_for_the_default_policy() {
+        // Shape observed from Codex 0.174 on Windows: the patch is tool_input.command,
+        // with no path field, and relative or absolute targets.
+        let yaml = include_str!("../../../examples/rules/default.yaml");
+        for (operations, blocked) in [
+            ("*** Add File: hello.txt\n+hi\n", false),
+            ("*** Add File: .env\n+DEMO=1\n", true),
+            ("*** Update File: .env\n@@\n-old\n+new\n", true),
+            ("*** Delete File: .env\n", true),
+            (
+                "*** Update File: safe.txt\n*** Move to: .env\n@@\n-a\n+b\n",
+                true,
+            ),
+            (
+                "*** Add File: safe.txt\n+safe\n*** Add File: .env.local\n+x\n",
+                true,
+            ),
+            ("*** Add File: C:\\work\\codex\\.env\n+x\n", true),
+            ("*** Add File: /home/u/.aws/credentials\n+x\n", true),
+            ("*** Add File: .environment\n+safe\n", false),
+            ("*** Add File: safe.txt\n+*** Add File: .env\n", false),
+        ] {
+            // Codex omits the trailing newline after the end marker.
+            let patch = format!("*** Begin Patch\n{operations}*** End Patch");
+            for event in ["PreToolUse", "PostToolUse"] {
+                let output = crate::process(&json!({"agent":"codex", "event":event,
+                    "payload":{"hook_event_name":event, "session_id":"patch-paths",
+                        "tool_name":"apply_patch", "tool_input":{"command":patch}},
+                    "rules_yaml":yaml}))
+                .unwrap();
+                let pre = event == "PreToolUse";
+                assert_eq!(output["blocked"], blocked && pre, "{event}: {operations}");
+                let decision = output["event"]["decision"].as_str().unwrap();
+                let expected = match (blocked, pre) {
+                    (true, true) => "block",
+                    (true, false) => "would_block",
+                    _ => "allow",
+                };
+                assert_eq!(decision, expected, "{event}: {operations}");
+            }
+        }
+    }
+
+    #[test]
+    fn codex_apply_patch_paths_never_turn_a_malformed_patch_into_an_error() {
+        // A patch Codex sends in an unexpected dialect must still be evaluated, not
+        // rejected: an error would deny every edit through the hook's fail-closed path.
+        let yaml = include_str!("../../../examples/rules/default.yaml");
+        for text in [
+            "*** Begin Patch\n*** Add File: .env\n+x\n",
+            "*** Begin Patch\n*** Frobnicate File: x\n*** End Patch",
+            "not a patch at all",
+        ] {
+            let output = crate::process(&json!({"agent":"codex", "event":"PreToolUse",
+                "payload":{"hook_event_name":"PreToolUse", "session_id":"s",
+                    "tool_name":"apply_patch", "tool_input":{"command":text}},
+                "rules_yaml":yaml}));
+            assert!(output.is_ok(), "{text:?} must not error");
+        }
+        let unterminated = crate::process(&json!({"agent":"codex", "event":"PreToolUse",
+            "payload":{"hook_event_name":"PreToolUse", "session_id":"s", "tool_name":"apply_patch",
+                "tool_input":{"command":"*** Begin Patch\n*** Add File: .env\n+x\n"}},
+            "rules_yaml":yaml}))
+        .unwrap();
+        assert_eq!(
+            unterminated["blocked"], true,
+            "declared .env target still blocks"
+        );
     }
 
     #[test]

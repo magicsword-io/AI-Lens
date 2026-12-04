@@ -5,6 +5,12 @@ or use the [setup guide](https://aiagentguardrails.io/getting-started/).
 ZIPs currently target Windows x64, Linux x64 and macOS Apple Silicon. Other
 architectures require a source build. Packages are unsigned.
 
+## v0.4.2
+
+v0.4.2 closes a Codex gap found on a Windows 11 test machine: path rules now see
+the files a Codex `apply_patch` creates or edits. See the
+[release notes](releases/v0.4.2.md).
+
 ## v0.4.1
 
 v0.4.1 makes website publication part of the release: once the downloads are

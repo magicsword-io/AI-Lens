@@ -574,16 +574,21 @@ pub fn init(agents: &[Agent], home: Option<&Path>, yes: bool, dry_run: bool) -> 
     }
     println!("  2. Try it: ask the agent to create a file named .env. aiguard should block it.");
     println!("  3. Watch events: {}", tail_hint(&events));
-    let guard = shown(&installed_exe);
+    // PowerShell needs the call operator to run a quoted path; POSIX shells do not.
+    let guard = if cfg!(windows) {
+        format!("& \"{}\"", shown(&installed_exe))
+    } else {
+        format!("\"{}\"", shown(&installed_exe))
+    };
     println!(
-        "\nEdited the rules? Check them first (a broken file blocks every tool call):\n  \"{guard}\" rules-check --rules \"{}\"",
+        "\nEdited the rules? Check them first (a broken file blocks every tool call):\n  {guard} rules-check --rules \"{}\"",
         shown(&rules)
     );
     println!(
-        "Check status: \"{guard}\" --state \"{}\" status",
+        "Check status: {guard} --state \"{}\" status",
         shown(&state_dir)
     );
-    println!("Turn off:     \"{guard}\" uninstall");
+    println!("Turn off:     {guard} uninstall");
     Ok(())
 }
 

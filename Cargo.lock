@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "aiguard"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "aiguard-engine"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "anyhow",
  "regex",

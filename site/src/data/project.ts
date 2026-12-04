@@ -1,7 +1,7 @@
 import { loadCatalog } from "./catalog";
 
 export const repository = "https://github.com/magicsword-io/ai-agent-guardrails";
-export const releaseVersion = "0.4.1";
+export const releaseVersion = "0.4.2";
 export const releaseTag = `v${releaseVersion}`;
 export const releaseURL = `${repository}/releases/tag/${releaseTag}`;
 export const releaseAsset = (filename: string) =>
