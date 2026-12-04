@@ -87,7 +87,7 @@ v0.3.1 packages include all seven adapters. Installed Cursor and Cowork results
 are scoped to the versions and execution hosts below. Copilot CLI also passed
 Windows installed-client checks with v0.3.1. Historical v0.2.0 downloads contain only Claude
 Code, Codex, Hermes, and Gemini CLI; v0.1.0 contains the original three adapters.
-Antigravity is not supported.
+Antigravity is not supported yet (see [Antigravity](#antigravity)).
 
 Native hooks can request blocking at the specific preventive events below.
 The separate [OTLP and provider audit sources](telemetry-sources.md) are always
@@ -145,13 +145,24 @@ read 2026-10-28.
 Merge the generated snippet into `.codex/hooks.json` or `~/.codex/hooks.json`.
 Codex also supports inline hooks in `config.toml`; the generated output uses the
 native JSON form. User, project, managed, and plugin hook sources can all
-contribute matching hooks. Review the exact hook definitions through Codex's
-`/hooks` interface; changed definitions can require a new trust review. AI
-aiguard never changes trust settings.
+contribute matching hooks.
+
+> **Trust is required, and skipping it is silent.** Codex runs a non-managed hook
+> only after you review and trust its exact definition. Until then it skips the
+> hook without any warning, so aiguard sees nothing and blocks nothing. After
+> `aiguard init`, run `codex`, type `/hooks`, and trust the aiguard entries (Codex
+> lists them as "Unnamed hook", because its hook format has no name field; check
+> the command shows `aiguard ... hook --agent codex`). Changed definitions need a
+> new review. aiguard never changes trust settings. Verified on Windows 11 with
+> Codex 0.174.0: before trust, 0 events and `.env` written; after trust, `.env`
+> blocked.
 
 Codex uses the same `PreToolUse` and `PermissionRequest` denial JSON shown above.
 Shell and unified exec tools appear as `Bash`; patch edits appear as
-`apply_patch`, with `tool_input.command`. MCP and other local function tools
+`apply_patch`, with the patch text in `tool_input.command`. Since v0.4.2, path rules
+also see the patch's declared targets (`*** Add File:`, `*** Update File:`,
+`*** Delete File:` and `*** Move to:` lines), so `protect-env-files` blocks a Codex
+patch that creates or edits `.env`. Earlier versions saw no path for these patches. MCP and other local function tools
 use their own names and JSON arguments. Tool-specific coverage has upstream
 exceptions; use the official tool coverage table for your client/version.
 The legacy `notify`/`agent-turn-complete` surface is not this hook protocol.
@@ -258,6 +269,12 @@ Sources, read 2026-10-28:
 Gemini CLI is the fourth adapter, available in v0.2.0. Extract the matching
 package and keep the executable beside its engine library. This integration is
 for Gemini CLI only, not Antigravity.
+
+> **Sign-in change.** Since June 18, 2026, Google no longer serves Gemini CLI for
+> personal "Sign in with Google" accounts (Code Assist for individuals, AI Pro and
+> AI Ultra); sign-in fails with "This client is no longer supported". Gemini CLI
+> still works with a paid Gemini API key or Vertex AI, and aiguard's hooks are the
+> same either way. Google directs personal accounts to Antigravity (below).
 
 From the extracted package directory, start a state directory and print the
 configuration for review:
@@ -377,6 +394,12 @@ Public sources, reviewed 2026-10-29:
 
 ## Cursor
 
+> **Cursor also runs Claude Code's hooks.** Cursor loads `~/.claude/settings.json`
+> hooks in addition to its own and sends them Cursor's payload. Since v0.4.2,
+> aiguard's Claude hook recognizes these calls (`cursor_version`) and stays
+> neutral, so Cursor's own aiguard hooks decide. Set up Cursor itself with
+> `aiguard init --agent cursor` (the default `init` already does). Before v0.4.2,
+> having both installed made Cursor deny every file write.
 Build both workspace crates from this repository; keep the executable
 and engine library adjacent. Activate an explicit state directory with `start`,
 then print `config --agent cursor` using that same `--state` path. Review and merge
@@ -607,6 +630,18 @@ A separate v0.3.1 CI-candidate package also passed allow/deny and stopped/restor
 controls, with 18 rows across four event types. `SessionEnd` is not in that
 snapshot; the earlier all-five-event result remains separately scoped. Tagged
 release artifacts are separate builds. See the [installed-client record](verification.md#installed-client-follow-up--october-29-2026).
+
+## Antigravity
+
+Not supported yet. Google's Antigravity (App, IDE and the `agy` CLI) has its own
+command hooks, separate from Gemini CLI's: global `~/.gemini/config/hooks.json` or
+workspace `.agents/hooks.json`, a `PreToolUse` event that receives `toolCall.name`
+and `toolCall.args` and can return `{"decision":"deny","reason":"..."}`, and file
+tools such as `write_file`/`edit_file` with a `Path` argument. That is enough for
+an aiguard adapter. Google's [hooks reference](https://antigravity.google/docs/hooks)
+does not yet document timeout, crash or Windows behavior, so an adapter needs a
+signed-in Antigravity install to verify its fail-closed behavior before it ships.
+Do not point Gemini CLI configuration at Antigravity: the files and payloads differ.
 
 ## Evidence and limits
 

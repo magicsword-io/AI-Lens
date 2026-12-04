@@ -444,6 +444,18 @@ fn hook_response(cli: &Cli, agent: Agent, event: Option<&str>, reader: impl Read
     } else {
         None
     };
+    // Cursor also runs Claude Code's user hooks (it reads ~/.claude/settings.json)
+    // but sends its own payload, marked by cursor_version. aiguard's Cursor hooks
+    // evaluate that same call natively, so the Claude hook stays neutral instead of
+    // failing closed on a payload it cannot parse (which denied every Cursor tool).
+    if matches!(agent, Agent::Claude)
+        && payload
+            .as_ref()
+            .is_some_and(|p| p.get("cursor_version").is_some())
+    {
+        eprintln!("aiguard: Cursor called the Claude hook; policy for Cursor runs in its own hooks (aiguard init --agent cursor)");
+        return Ok(neutral_response(agent, event, payload.as_ref()));
+    }
     let result = (|| -> Result<Value> {
         let state = State::open(&cli.state)?;
         let Some(config) = state.config()? else {
@@ -529,6 +541,58 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn cursor_calls_to_the_claude_hook_stay_neutral_instead_of_failing_closed() {
+        // Cursor also runs Claude Code's user hooks, but sends its own payload
+        // (observed: Cursor 3.32.25 on Windows). aiguard's Cursor hooks evaluate
+        // the same call, so the Claude hook must not deny it as a parse failure.
+        let temp = tempfile::tempdir().unwrap();
+        let cli = Cli {
+            state: temp.path().join("state"),
+            command: Command::Status,
+        };
+        let log = temp.path().join("events.jsonl");
+        {
+            let state = State::open(&cli.state).unwrap();
+            state
+                .write(&Config {
+                    enabled: true,
+                    output: log.clone(),
+                    rules: temp.path().join("rules-not-needed.yaml"),
+                    capture_content: false,
+                })
+                .unwrap();
+        }
+        let cursor_payload = json!({
+            "conversation_id": "c-1", "generation_id": "g-1", "model": "m",
+            "tool_name": "Write", "tool_input": {"file_path": "C:\\work\\hello.txt"},
+            "tool_use_id": "t-1", "session_id": "s-1", "hook_event_name": "preToolUse",
+            "cursor_version": "3.32.25", "workspace_roots": [], "transcript_path": null
+        });
+        for event in ["PreToolUse", "SessionStart", "PostToolUse"] {
+            let body = cursor_payload.to_string();
+            let response =
+                hook_response(&cli, Agent::Claude, Some(event), body.as_bytes()).unwrap();
+            assert_eq!(response, json!({}), "{event} must be neutral, not a deny");
+        }
+        assert!(
+            !log.exists(),
+            "the Claude hook records nothing for Cursor's calls"
+        );
+
+        // A genuine Claude Code payload is still evaluated (and fails closed here,
+        // because this test deliberately has no rules file).
+        let claude = json!({"hook_event_name":"PreToolUse","session_id":"s","tool_name":"Write",
+            "tool_input":{"file_path":"hello.txt"}})
+        .to_string();
+        let response =
+            hook_response(&cli, Agent::Claude, Some("PreToolUse"), claude.as_bytes()).unwrap();
+        assert_eq!(
+            response,
+            error_response(Agent::Claude, Some("PreToolUse"), None).unwrap()
+        );
     }
 
     #[test]
